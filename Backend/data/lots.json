@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lot-2026-demo-partiel",
+    "auteurId": "usr-salma",
+    "creeLe": "2026-12-25T10:30:00Z",
+    "dossierIds": ["dos-1013", "dos-1012"],
+    "resultats": [
+      {
+        "dossierId": "dos-1013",
+        "statut": "valide",
+        "decisionId": "dec-5013",
+        "evenementId": "evt-0031",
+        "versionApres": 2
+      },
+      {
+        "dossierId": "dos-1012",
+        "statut": "exclu",
+        "code": "VERSION_OBSOLETE",
+        "message": "Le dossier a changé pendant la préparation du lot."
+      }
+    ]
+  }
+]

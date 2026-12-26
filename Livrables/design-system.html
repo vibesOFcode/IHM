@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UC04 — planche design system</title>
+    <link rel="stylesheet" href="../Frontend/src/design/tokens.css">
+    <style>
+      body { margin: 0; color: var(--uc04-color-text); background: var(--uc04-surface-page); font: 400 16px/1.5 var(--uc04-font-sans); }
+      main { max-width: 1120px; margin: auto; padding: 32px 16px; }
+      h1 { font-size: 28px; line-height: 1.2; }
+      h2 { margin: 0; font-size: 20px; }
+      .intro { color: var(--uc04-color-muted); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+      .choice { display: grid; align-content: start; gap: 12px; min-height: 150px; }
+      .choice p { margin: 0; }
+      .swatches, .controls, .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .swatch { border: 1px solid var(--uc04-color-border); border-radius: 8px; padding: 8px; }
+      .case { direction: ltr; unicode-bidi: isolate; border: 1px solid var(--uc04-color-border); border-radius: 8px; padding: 12px; background: #fff; }
+      .two-col { display: grid; grid-template-columns: 55fr 45fr; gap: 8px; }
+      .two-col > div { border: 1px solid var(--uc04-color-border); border-radius: 8px; padding: 8px; background: #fff; }
+      .control { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--uc04-color-border-input); border-radius: 8px; padding: 8px 12px; background: #fff; font-weight: 600; }
+      .primary { color: #fff; border-color: var(--uc04-color-primary); background: var(--uc04-color-primary); }
+      .correct { color: var(--uc04-color-primary); border-color: var(--uc04-color-primary); }
+      .reject { color: var(--uc04-color-danger); border-color: var(--uc04-color-danger); }
+      .escalate { color: var(--uc04-color-warning); border-color: var(--uc04-color-warning); }
+      .sample-focus { outline: 2px solid var(--uc04-color-primary); outline-offset: 2px; }
+      @media (max-width: 1023px) { .two-col { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body class="uc04-page">
+    <main>
+      <h1>UC04 · Design system — 12 choix illustrés</h1>
+      <p class="intro">Planche statique autonome, conforme aux valeurs du document de référence. Les couleurs, boutons et badges sont des exemples de langage visuel, pas des actions connectées.</p>
+      <section class="grid" aria-label="Douze choix de conception">
+        <article class="uc04-card choice">
+          <h2>01 · Palette et contraste</h2>
+          <div class="swatches">
+            <span class="swatch" style="color:#1D4ED8">Principal 6,70:1</span>
+            <span class="swatch uc04-badge uc04-badge--ai">IA 6,02:1</span>
+            <span class="swatch uc04-badge uc04-badge--success">Succès 6,49:1</span>
+            <span class="swatch uc04-badge uc04-badge--danger">Rejet 5,30:1</span>
+            <span class="swatch uc04-badge uc04-badge--warning">Alerte 6,37:1</span>
+          </div>
+          <p>Contrastes repris du PDF, mesurés sur blanc.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>02 · Typographie et rythme</h2>
+          <p style="font-size:28px;font-weight:700">Titre 28/700</p>
+          <p>Corps 16/400 · Noto Sans / Noto Sans Arabic</p>
+          <p>Légende 13/400 · Espacements 4 · 8 · 16 · 24 · 32 px</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>03 · Preuve adjacente</h2>
+          <div class="two-col"><div>Proposition · 55 %</div><div>Pièces · 45 %</div></div>
+          <p>Les deux panneaux s’empilent sous 1024 px.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>04 · Proposition IA</h2>
+          <div class="badges"><span class="uc04-badge uc04-badge--ai">✦ Proposition IA : rejeter</span></div>
+          <p>La suggestion reste violette, même si elle conseille un rejet.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>05 · Décision humaine</h2>
+          <div class="badges"><span class="uc04-badge">♙ Validé par Salma</span></div>
+          <p>Une personne identifiée, sans confusion avec l’agent.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>06 · État du dossier</h2>
+          <div class="badges"><span class="uc04-badge">En attente</span><span class="uc04-badge uc04-badge--warning">En expertise</span><span class="uc04-badge uc04-badge--success">Traité</span><span class="uc04-badge uc04-badge--danger">Contesté</span></div>
+          <p>Un état décrit le cycle du dossier, pas la recommandation.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>07 · État de l’agent</h2>
+          <div class="badges"><span class="uc04-badge uc04-badge--success">Actif</span><span class="uc04-badge uc04-badge--danger">Suspendu</span></div>
+          <p>État de l’agent isolé des états des dossiers.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>08 · Valider</h2>
+          <div class="controls"><span class="control primary">✓ Valider</span></div>
+          <p>Action primaire bleue, explicite et humaine.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>09 · Corriger</h2>
+          <div class="controls"><span class="control correct">✎ Corriger</span></div>
+          <p>Contour bleu et motif obligatoire avant confirmation.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>10 · Rejeter</h2>
+          <div class="controls"><span class="control reject">× Rejeter</span></div>
+          <p>Action rouge séparée de Valider, avec motif obligatoire.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>11 · Escalader</h2>
+          <div class="controls"><span class="control escalate">↑ Escalader</span></div>
+          <p>Transfert ambre vers un expert ; aucune décision automatique.</p>
+        </article>
+        <article class="uc04-card choice">
+          <h2>12 · Annuler et confirmer</h2>
+          <div class="controls"><span class="control sample-focus">↶ Annuler</span><span class="case">REM-2026-0001</span></div>
+          <p>Dans l’historique, avec récapitulatif, focus visible et références LTR ; fermer une fenêtre = « Fermer ».</p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
