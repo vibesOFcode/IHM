@@ -168,8 +168,19 @@ function listPermission(state: MockState, user: User, dossier: Dossier): boolean
   return hasPermission(state, user, "dossiers.lire", dossier.perimetre);
 }
 
+const ADMIN_VISIBLE_EVENT_TYPES = new Set([
+  "configuration_agent_modifiee",
+  "configuration_agent_testee",
+  "agent_suspendu",
+  "agent_repris",
+  "droits_modifies",
+]);
+
 function eventIsVisible(state: MockState, user: User, event: AuditEvent): boolean {
   if (user.role === "auditeur") return true;
+  if (user.role === "administrateur") {
+    return event.dossierId === null && ADMIN_VISIBLE_EVENT_TYPES.has(event.type);
+  }
   if (!event.dossierId) return false;
   const dossier = state.dossiers.find((item) => item.id === event.dossierId);
   return Boolean(dossier && hasPermission(state, user, "evenements.lire", dossier.perimetre));
@@ -319,10 +330,16 @@ function validateRightsMatrix(input: unknown): RightsMatrix["profils"] {
     const forbidden = role === "gestionnaire"
       ? ["configuration.lire", "configuration.modifier", "agents.essayer", "agents.suspendre", "agents.reprendre", "droits.lire", "droits.modifier", "indicateurs.acceptation.lire", "contestations.lire", "exports.creer"]
       : role === "administrateur"
-        ? ["dossiers.lire", "decisions.creer", "decisions.annuler", "lots.creer", "escalades.creer", "escalades.lire", "evenements.lire", "contestations.lire", "exports.creer"]
+        ? ["dossiers.lire", "decisions.creer", "decisions.annuler", "lots.creer", "escalades.creer", "escalades.lire", "contestations.lire", "exports.creer"]
         : ["dossiers.lire", "decisions.creer", "decisions.annuler", "lots.creer", "escalades.creer", "escalades.lire", "configuration.lire", "configuration.modifier", "agents.essayer", "agents.suspendre", "agents.reprendre", "droits.lire", "droits.modifier", "indicateurs.acceptation.lire"];
     if (forbidden.some((permission) => permissions.includes(permission))) {
       throw new ApiException(422, "REGLE_STRUCTURELLE_VIOLEE", `Le profil ${role} ne peut pas recevoir un droit structurellement interdit.`);
+    }
+    if (
+      role === "administrateur" &&
+      ["droits.lire", "droits.modifier"].some((permission) => !permissions.includes(permission))
+    ) {
+      throw new ApiException(422, "REGLE_STRUCTURELLE_VIOLEE", "Le profil administrateur doit conserver les droits de gestion de la matrice.");
     }
     if (new Set(permissions).size !== permissions.length || new Set(grant.perimetres).size !== grant.perimetres.length) {
       throw new ApiException(422, "VALIDATION_ECHOUEE", `Le profil ${role} contient des doublons.`);

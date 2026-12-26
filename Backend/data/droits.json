@@ -23,7 +23,8 @@
         "agents.reprendre",
         "droits.lire",
         "droits.modifier",
-        "indicateurs.acceptation.lire"
+        "indicateurs.acceptation.lire",
+        "evenements.lire"
       ],
       "perimetres": ["*"]
     },

@@ -183,3 +183,131 @@ export interface DecisionResponse {
   dossier: { id: string; reference: string; statut: DossierStatus; version: number };
   evenement: AuditEvent;
 }
+
+/* --- Vue Administrateur (A01–A05) --- */
+
+export interface AgentThresholdView {
+  id: string;
+  valeur: number;
+  unite: string;
+  minimum: number;
+  maximum: number;
+  effet: string;
+}
+
+export interface RuleView {
+  id: string;
+  agentId: string;
+  nom: string;
+  condition: string;
+  resultat: BusinessResult;
+  exception: string | null;
+  active: boolean;
+  version: number;
+  groupeConflit: string | null;
+}
+
+export interface AgentConfigurationView {
+  id: string;
+  nom: string;
+  etat: "actif" | "suspendu";
+  versionConfiguration: number;
+  versionEtat: number;
+  seuils: AgentThresholdView[];
+  regles: RuleView[];
+  modifieLe: string;
+}
+
+export interface AgentConfigResponse {
+  agent: AgentConfigurationView;
+  evenement: AuditEvent;
+}
+
+export interface CandidateThresholdPayload {
+  id: string;
+  valeur: number;
+  unite: string;
+}
+
+export interface CandidateRulePayload {
+  id: string;
+  nom: string;
+  condition: string;
+  resultat: BusinessResult;
+  exception: string | null;
+  active: boolean;
+}
+
+export interface CandidateConfigurationPayload {
+  seuils: CandidateThresholdPayload[];
+  regles: CandidateRulePayload[];
+}
+
+export interface AgentTrialConflict {
+  groupe: string;
+  regleIds: string[];
+  resultats: BusinessResult[];
+}
+
+export interface AgentTrialResultRow {
+  dossierId: string;
+  decisionProposee: BusinessResult | null;
+  reglesAppliquees: string[];
+  avertissements?: string[];
+}
+
+export interface AgentTrialView {
+  id: string;
+  agentId: string;
+  versionConfigurationBase: number;
+  configurationCandidateHash: string;
+  configurationCandidate: CandidateConfigurationPayload;
+  essayeLe: string;
+  activable: boolean;
+  conflits: AgentTrialConflict[];
+  resultats: AgentTrialResultRow[];
+}
+
+export interface AgentLifecycleResponse {
+  agent: Pick<AgentSummary, "id" | "etat" | "versionConfiguration" | "versionEtat" | "modifieLe">;
+  evenement: AuditEvent;
+}
+
+export interface RightsMatrixView {
+  version: number;
+  modifieLe: string;
+  profils: Record<UserRole, { permissions: string[]; perimetres: string[] }>;
+}
+
+export interface RightsMatrixUpdateResponse extends RightsMatrixView {
+  evenementId: string;
+}
+
+export interface AcceptanceAgentRow {
+  agentId: string;
+  valideesSansModification: number;
+  corrigees: number;
+  rejetees: number;
+  denominateur: number;
+  taux: number | null;
+}
+
+export interface AcceptanceReportView {
+  filtres: {
+    dateDebut: string | null;
+    dateFin: string | null;
+    agentId: string | null;
+    type: string | null;
+  };
+  effectifs: {
+    valideesSansModification: number;
+    corrigees: number;
+    rejetees: number;
+    annuleesExclues: number;
+    denominateur: number;
+  };
+  taux: number | null;
+  unite: "pourcent";
+  etat: "disponible" | "aucune_donnee";
+  parAgent: AcceptanceAgentRow[];
+}

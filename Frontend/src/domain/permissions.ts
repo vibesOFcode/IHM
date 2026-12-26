@@ -57,7 +57,7 @@ export function hasPermission(
   if (MANAGER_ONLY.has(permission) && user.role !== "gestionnaire") return false;
   if (permission === "dossiers.lire" && user.role !== "gestionnaire") return false;
   if (permission === "indicateurs.acceptation.lire" && user.role !== "administrateur") return false;
-  if (permission === "evenements.lire" && user.role !== "auditeur" && user.role !== "gestionnaire") return false;
+  if (permission === "evenements.lire" && user.role !== "auditeur" && user.role !== "gestionnaire" && user.role !== "administrateur") return false;
   if (permission === "escalades.lire" && user.role !== "gestionnaire") return false;
 
   if (perimetre) {
