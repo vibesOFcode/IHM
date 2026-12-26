@@ -1,0 +1,34 @@
+[
+  {
+    "id": "usr-salma",
+    "nom": "Salma El Idrissi",
+    "role": "gestionnaire",
+    "expert": false,
+    "perimetres": ["remboursements", "reclamations"],
+    "actif": true
+  },
+  {
+    "id": "usr-noura",
+    "nom": "Noura Benali",
+    "role": "gestionnaire",
+    "expert": true,
+    "perimetres": ["remboursements", "factures", "reclamations"],
+    "actif": true
+  },
+  {
+    "id": "usr-amine",
+    "nom": "Amine Essoussi",
+    "role": "administrateur",
+    "expert": false,
+    "perimetres": ["*"],
+    "actif": true
+  },
+  {
+    "id": "usr-leila",
+    "nom": "Leïla Haddad",
+    "role": "auditeur",
+    "expert": false,
+    "perimetres": ["*"],
+    "actif": true
+  }
+]

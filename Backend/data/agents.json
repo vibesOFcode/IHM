@@ -1,0 +1,40 @@
+[
+  {
+    "id": "agt-remb-01",
+    "nom": "Agent remboursements A",
+    "etat": "actif",
+    "versionConfiguration": 3,
+    "versionEtat": 1,
+    "seuils": [
+      {
+        "id": "seuil-revue",
+        "valeur": 70,
+        "unite": "pourcent",
+        "minimum": 0,
+        "maximum": 100,
+        "effet": "Oriente les dossiers vers une revue renforcée."
+      }
+    ],
+    "regleIds": ["regle-plafond", "regle-plafond-exception"],
+    "modifieLe": "2026-12-20T14:00:00Z"
+  },
+  {
+    "id": "agt-fact-02",
+    "nom": "Agent factures B",
+    "etat": "actif",
+    "versionConfiguration": 2,
+    "versionEtat": 1,
+    "seuils": [
+      {
+        "id": "seuil-concordance",
+        "valeur": 85,
+        "unite": "pourcent",
+        "minimum": 0,
+        "maximum": 100,
+        "effet": "Signale les factures nécessitant une vérification humaine."
+      }
+    ],
+    "regleIds": ["regle-facture-concordante", "regle-facture-douteuse"],
+    "modifieLe": "2026-12-19T09:30:00Z"
+  }
+]

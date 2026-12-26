@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "modifieLe": "2026-12-20T09:00:00Z",
+  "profils": {
+    "gestionnaire": {
+      "permissions": [
+        "dossiers.lire",
+        "decisions.creer",
+        "decisions.annuler",
+        "lots.creer",
+        "escalades.creer",
+        "escalades.lire"
+      ],
+      "perimetres": ["remboursements", "factures", "reclamations"]
+    },
+    "administrateur": {
+      "permissions": [
+        "configuration.lire",
+        "configuration.modifier",
+        "agents.essayer",
+        "agents.suspendre",
+        "agents.reprendre",
+        "droits.lire",
+        "droits.modifier",
+        "indicateurs.acceptation.lire"
+      ],
+      "perimetres": ["*"]
+    },
+    "auditeur": {
+      "permissions": ["evenements.lire", "contestations.lire", "exports.creer"],
+      "perimetres": ["*"]
+    }
+  }
+}

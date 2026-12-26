@@ -1,0 +1,46 @@
+[
+  {
+    "id": "regle-plafond",
+    "agentId": "agt-remb-01",
+    "nom": "Plafond standard",
+    "condition": "montant <= plafond",
+    "resultat": "remboursement_accorde",
+    "exception": "piece_facture_absente",
+    "active": true,
+    "version": 3,
+    "groupeConflit": "plafond-remboursement"
+  },
+  {
+    "id": "regle-plafond-exception",
+    "agentId": "agt-remb-01",
+    "nom": "Exception plafond renforcée",
+    "condition": "montant <= plafond",
+    "resultat": "remboursement_refuse",
+    "exception": null,
+    "active": true,
+    "version": 3,
+    "groupeConflit": "plafond-remboursement"
+  },
+  {
+    "id": "regle-facture-concordante",
+    "agentId": "agt-fact-02",
+    "nom": "Facture concordante",
+    "condition": "montant_facture == montant_commande",
+    "resultat": "facture_acceptee",
+    "exception": "fournisseur_non_reference",
+    "active": true,
+    "version": 2,
+    "groupeConflit": null
+  },
+  {
+    "id": "regle-facture-douteuse",
+    "agentId": "agt-fact-02",
+    "nom": "Écart détecté",
+    "condition": "montant_facture != montant_commande",
+    "resultat": "facture_rejetee",
+    "exception": null,
+    "active": true,
+    "version": 2,
+    "groupeConflit": null
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "con-2026-0001",
+    "dossierId": "dos-1002",
+    "decisionId": "dec-4998",
+    "motif": "Le montant facturé ne correspond pas au service reçu.",
+    "pieceIds": ["piece-1002-reclamation"],
+    "etat": "ouverte",
+    "creeLe": "2026-12-25T11:05:00Z"
+  },
+  {
+    "id": "con-2026-0002",
+    "dossierId": "dos-1016",
+    "decisionId": "dec-5016",
+    "motif": "La prestation portée sur la facture n’a pas été réalisée.",
+    "pieceIds": ["piece-1016-reclamation"],
+    "etat": "en_examen",
+    "creeLe": "2026-12-24T11:00:00Z"
+  }
+]
