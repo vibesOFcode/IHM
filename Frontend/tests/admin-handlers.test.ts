@@ -106,17 +106,23 @@ describe("UC04 Mock Backend — Vue Administrateur (A01–A05 & filtrage dossier
     expect(contestations.data.erreur.code).toBe("DROIT_REFUSE");
   });
 
-  it("returns only events with dossierId === null on GET /evenements for administrateur", async () => {
+  it("returns only admin event types with dossierId === null on GET /evenements for administrateur (never lot events)", async () => {
     const adminEvents = await api("/evenements?pageSize=100", { userId: "usr-amine" });
     expect(adminEvents.status).toBe(200);
-    expect(adminEvents.data.total).toBeGreaterThanOrEqual(1);
+    expect(adminEvents.data.total).toBe(0);
+    expect(adminEvents.data.items).toEqual([]);
     expect(
-      adminEvents.data.items.every((evt: { dossierId: string | null }) => evt.dossierId === null),
-    ).toBe(true);
-    expect(adminEvents.data.items.some((evt: { id: string }) => evt.id === "evt-0038")).toBe(true);
-    expect(adminEvents.data.items.some((evt: { id: string }) => evt.id === "evt-0027")).toBe(false);
+      adminEvents.data.items.some(
+        (evt: { type: string }) => evt.type === "lot_traite" || evt.type === "lot_partiel_traite",
+      ),
+    ).toBe(false);
 
-    // Explicitly filtering by a dossierId must still return zero events for administrateur
+    // Explicitly filtering by lot_partiel_traite or dossierId must return zero events for administrateur
+    const filteredByLot = await api("/evenements?type=lot_partiel_traite", { userId: "usr-amine" });
+    expect(filteredByLot.status).toBe(200);
+    expect(filteredByLot.data.total).toBe(0);
+    expect(filteredByLot.data.items).toEqual([]);
+
     const filteredByDossier = await api("/evenements?dossierId=dos-1001", { userId: "usr-amine" });
     expect(filteredByDossier.status).toBe(200);
     expect(filteredByDossier.data.total).toBe(0);

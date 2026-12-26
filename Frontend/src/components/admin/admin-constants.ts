@@ -201,9 +201,6 @@ export const ADMIN_EVENT_TYPES: readonly string[] = [
   "agent_suspendu",
   "agent_repris",
   "droits_modifies",
-  "lot_traite",
-  "lot_partiel_traite",
-  "erreur_reseau_simulee_armee",
 ];
 
 export const ACCEPTANCE_PERIOD_PRESETS: readonly {

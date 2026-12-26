@@ -168,9 +168,19 @@ function listPermission(state: MockState, user: User, dossier: Dossier): boolean
   return hasPermission(state, user, "dossiers.lire", dossier.perimetre);
 }
 
+const ADMIN_VISIBLE_EVENT_TYPES = new Set([
+  "configuration_agent_modifiee",
+  "configuration_agent_testee",
+  "agent_suspendu",
+  "agent_repris",
+  "droits_modifies",
+]);
+
 function eventIsVisible(state: MockState, user: User, event: AuditEvent): boolean {
   if (user.role === "auditeur") return true;
-  if (user.role === "administrateur") return event.dossierId === null;
+  if (user.role === "administrateur") {
+    return event.dossierId === null && ADMIN_VISIBLE_EVENT_TYPES.has(event.type);
+  }
   if (!event.dossierId) return false;
   const dossier = state.dossiers.find((item) => item.id === event.dossierId);
   return Boolean(dossier && hasPermission(state, user, "evenements.lire", dossier.perimetre));

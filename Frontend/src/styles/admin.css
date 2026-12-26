@@ -1,0 +1,324 @@
+/*
+ * UC04 — Vue Administrateur (/admin, A01–A05)
+ * - Strictly reuses tokens from design/tokens.css
+ * - Logical CSS properties throughout for exact LTR <-> RTL mirroring
+ * - Explicit interactive targets >= 40px on primary admin controls
+ * - Hover states gated behind @media (hover: hover) and (pointer: fine)
+ */
+
+.a-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--uc04-paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.a-head {
+  padding: var(--uc04-s5) var(--uc04-s6) var(--uc04-s4);
+  background: var(--uc04-sheet);
+  border-block-end: 1px solid var(--uc04-rule);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s4);
+}
+
+.a-head__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--uc04-s4);
+  flex-wrap: wrap;
+}
+
+.a-head__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.a-title {
+  margin: 0;
+  font-size: var(--uc04-text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--uc04-ink);
+}
+
+.a-subtitle {
+  margin: 0;
+  max-width: 70ch;
+  font-size: var(--uc04-text-sm);
+  color: var(--uc04-ink-2);
+}
+
+.a-body {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--uc04-s5) var(--uc04-s6) var(--uc04-s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s5);
+}
+
+.a-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s3);
+}
+
+.a-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uc04-s3);
+  flex-wrap: wrap;
+}
+
+.a-section__title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.a-section__title {
+  margin: 0;
+  font-size: var(--uc04-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--uc04-ink);
+}
+
+.a-section__intro {
+  margin: 0;
+  font-size: var(--uc04-text-xs);
+  color: var(--uc04-ink-2);
+  max-width: 72ch;
+}
+
+.a-tab {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: var(--uc04-text-sm);
+}
+
+/* Agents Overview Grid */
+.a-agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--uc04-s4);
+}
+
+.a-agent-card {
+  border: 1px solid var(--uc04-rule);
+  border-radius: var(--uc04-r-panel);
+  background: var(--uc04-sheet);
+  padding: var(--uc04-s5);
+  box-shadow: var(--uc04-shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s4);
+  transition:
+    border-color 150ms var(--uc04-ease-out),
+    box-shadow 150ms var(--uc04-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .a-agent-card:hover {
+    border-color: var(--uc04-rule-strong);
+    box-shadow: var(--uc04-shadow-sm);
+  }
+}
+
+.a-agent-card--suspended {
+  border-color: var(--uc04-warn-rule);
+  background: var(--uc04-warn-surface);
+}
+
+.a-agent-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--uc04-s3);
+  flex-wrap: wrap;
+}
+
+.a-agent-card__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.a-agent-card__name {
+  margin: 0;
+  font-size: var(--uc04-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--uc04-ink);
+}
+
+.a-agent-card__id {
+  font-size: var(--uc04-text-xs);
+  color: var(--uc04-ink-2);
+}
+
+.a-agent-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--uc04-s3);
+  padding: var(--uc04-s3);
+  border-radius: var(--uc04-r-control);
+  border: 1px solid var(--uc04-rule);
+  background: var(--uc04-panel);
+}
+
+.a-agent-meta__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.a-agent-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--uc04-s2);
+  flex-wrap: wrap;
+  margin-block-start: auto;
+}
+
+/* Admin Events Panel */
+.a-events-card {
+  border: 1px solid var(--uc04-rule);
+  border-radius: var(--uc04-r-panel);
+  background: var(--uc04-sheet);
+  padding: var(--uc04-s5);
+  box-shadow: var(--uc04-shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s4);
+}
+
+.a-events-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--uc04-s2);
+  flex-wrap: wrap;
+}
+
+.a-events-select {
+  min-height: 40px;
+  min-width: 220px;
+  padding-inline: 12px;
+}
+
+.a-event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.a-event-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--uc04-s3);
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--uc04-r-control);
+  border: 1px solid var(--uc04-rule);
+  background: var(--uc04-panel);
+}
+
+.a-event-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.a-event-item__title {
+  margin: 0;
+  font-size: var(--uc04-text-sm);
+  font-weight: 700;
+  color: var(--uc04-ink);
+}
+
+.a-event-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: var(--uc04-text-xs);
+  color: var(--uc04-ink-2);
+}
+
+.a-event-item__motif {
+  margin: 2px 0 0;
+  font-size: var(--uc04-text-xs);
+  color: var(--uc04-ink);
+}
+
+.a-event-item__date {
+  font-size: var(--uc04-text-xs);
+  color: var(--uc04-ink-2);
+  white-space: nowrap;
+}
+
+/* Lifecycle dialog state transition row */
+.a-state-transition {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-block-start: 4px;
+}
+
+.a-placeholder-card {
+  border: 1px solid var(--uc04-rule);
+  border-radius: var(--uc04-r-panel);
+  background: var(--uc04-sheet);
+  padding: var(--uc04-s5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uc04-s3);
+  box-shadow: var(--uc04-shadow-xs);
+}
+
+/* Responsive */
+@media (max-width: 1099px) {
+  .a-pane {
+    height: auto;
+    overflow: visible;
+  }
+  .a-head,
+  .a-body {
+    padding-inline: var(--uc04-s4);
+  }
+}
+
+@media (max-width: 640px) {
+  .a-agents-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-agent-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-event-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .a-events-select {
+    width: 100%;
+    min-width: 0;
+  }
+}
