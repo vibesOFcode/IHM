@@ -1,27 +1,71 @@
+import { useEffect, useState } from "react";
 import { AlertTriangle, Info, PauseCircle, PlayCircle, Settings2 } from "lucide-react";
+import { ApiError } from "../../api/client";
+import { fetchAcceptanceReport } from "../../api/endpoints";
 import { useI18n } from "../../i18n/context";
 import { localizeAgentName } from "../../i18n/domain-glossary";
 import { AgentStatusBadge } from "../Badge";
-import type { AgentSummary } from "../../api/types";
+import type { AcceptanceReportView, AgentSummary } from "../../api/types";
 
 interface AdminAgentsOverviewProps {
+  userId: string;
   agents: AgentSummary[];
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  onViewAcceptance: () => void;
   onConfigure: (agent: AgentSummary) => void;
   onRequestLifecycle: (agent: AgentSummary, mode: "suspend" | "resume") => void;
 }
 
 export function AdminAgentsOverview({
+  userId,
   agents,
   loading,
   error,
   onRetry,
+  onViewAcceptance,
   onConfigure,
   onRequestLifecycle,
 }: AdminAgentsOverviewProps) {
   const { t, locale, formatDate } = useI18n();
+  const [acceptanceReport, setAcceptanceReport] = useState<AcceptanceReportView | null>(null);
+  const [acceptanceLoading, setAcceptanceLoading] = useState(true);
+  const [acceptanceError, setAcceptanceError] = useState<string | null>(null);
+  const [acceptanceRetryCount, setAcceptanceRetryCount] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAcceptanceLoading(true);
+    setAcceptanceError(null);
+    setAcceptanceReport(null);
+
+    const loadAcceptanceReport = async () => {
+      try {
+        const response = await fetchAcceptanceReport(userId, {}, controller.signal);
+        if (!controller.signal.aborted) setAcceptanceReport(response);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (err instanceof ApiError) {
+          setAcceptanceError(t.errors[err.code] ?? err.message ?? t.errors.generic);
+        } else {
+          setAcceptanceError(t.errors.generic);
+        }
+      } finally {
+        if (!controller.signal.aborted) setAcceptanceLoading(false);
+      }
+    };
+
+    void loadAcceptanceReport();
+    return () => controller.abort();
+  }, [acceptanceRetryCount, t, userId]);
+
+  const acceptanceRate =
+    acceptanceReport?.taux === null || !acceptanceReport
+      ? "—"
+      : `${new Intl.NumberFormat(locale === "ar" ? "ar-MA-u-nu-latn" : "fr-FR", {
+          maximumFractionDigits: 2,
+        }).format(acceptanceReport.taux)} %`;
 
   return (
     <section className="a-section" aria-labelledby="admin-agents-heading">
@@ -37,6 +81,70 @@ export function AdminAgentsOverview({
           ) : null}
         </div>
       </div>
+
+      <section
+        className="a-config-card"
+        aria-labelledby="admin-acceptance-summary-heading"
+        aria-busy={acceptanceLoading}
+      >
+        <h3 id="admin-acceptance-summary-heading" className="a-section__title">
+          {t.admin.acceptance.heading}
+        </h3>
+
+        {acceptanceLoading ? (
+          <div className="v-callout" role="status">{t.admin.loading}</div>
+        ) : acceptanceError ? (
+          <div className="v-callout v-callout--danger" role="alert">
+            <div className="v-callout__main">
+              <AlertTriangle size={17} className="v-callout__icon" aria-hidden="true" />
+              <div>
+                <p className="v-callout__title">{t.admin.errorTitle}</p>
+                <p className="v-callout__body">{acceptanceError}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="v-btn"
+              onClick={() => setAcceptanceRetryCount((count) => count + 1)}
+            >
+              {t.queue.retry}
+            </button>
+          </div>
+        ) : acceptanceReport ? (
+          <>
+            <div className="a-acceptance-rate">
+              <span className="v-meta-label">{t.admin.acceptance.rateLabel}</span>
+              <strong className="a-acceptance-rate__value uc04-num">{acceptanceRate}</strong>
+              {acceptanceReport.etat === "aucune_donnee" ? (
+                <p className="a-section__intro">{t.admin.acceptance.noDataTitle}</p>
+              ) : null}
+            </div>
+
+            <dl className="a-acceptance-counts">
+              <div>
+                <dt>{t.admin.acceptance.validated}</dt>
+                <dd className="uc04-num">{acceptanceReport.effectifs.valideesSansModification}</dd>
+              </div>
+              <div>
+                <dt>{t.admin.acceptance.corrected}</dt>
+                <dd className="uc04-num">{acceptanceReport.effectifs.corrigees}</dd>
+              </div>
+              <div>
+                <dt>{t.admin.acceptance.rejected}</dt>
+                <dd className="uc04-num">{acceptanceReport.effectifs.rejetees}</dd>
+              </div>
+              <div>
+                <dt>{t.admin.acceptance.denominator}</dt>
+                <dd className="uc04-num">{acceptanceReport.effectifs.denominateur}</dd>
+              </div>
+            </dl>
+          </>
+        ) : null}
+
+        <button type="button" className="v-btn v-btn--primary" onClick={onViewAcceptance}>
+          {t.admin.acceptance.viewDetails}
+        </button>
+      </section>
 
       <div className="v-callout" role="status">
         <div className="v-callout__main">

@@ -247,10 +247,15 @@ export function AdminPage() {
             ) : (
               <>
                 <AdminAgentsOverview
+                  userId={currentUser.id}
                   agents={agents}
                   loading={agentsLoading}
                   error={agentsError}
                   onRetry={() => void loadAgents()}
+                  onViewAcceptance={() => {
+                    setSelectedConfigAgentId(null);
+                    setTab("acceptation");
+                  }}
                   onConfigure={(agent) => setSelectedConfigAgentId(agent.id)}
                   onRequestLifecycle={(agent, mode) => setLifecycleRequest({ agent, mode })}
                 />
