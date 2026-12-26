@@ -170,6 +170,7 @@ function listPermission(state: MockState, user: User, dossier: Dossier): boolean
 
 function eventIsVisible(state: MockState, user: User, event: AuditEvent): boolean {
   if (user.role === "auditeur") return true;
+  if (user.role === "administrateur") return event.dossierId === null;
   if (!event.dossierId) return false;
   const dossier = state.dossiers.find((item) => item.id === event.dossierId);
   return Boolean(dossier && hasPermission(state, user, "evenements.lire", dossier.perimetre));
@@ -319,7 +320,7 @@ function validateRightsMatrix(input: unknown): RightsMatrix["profils"] {
     const forbidden = role === "gestionnaire"
       ? ["configuration.lire", "configuration.modifier", "agents.essayer", "agents.suspendre", "agents.reprendre", "droits.lire", "droits.modifier", "indicateurs.acceptation.lire", "contestations.lire", "exports.creer"]
       : role === "administrateur"
-        ? ["dossiers.lire", "decisions.creer", "decisions.annuler", "lots.creer", "escalades.creer", "escalades.lire", "evenements.lire", "contestations.lire", "exports.creer"]
+        ? ["dossiers.lire", "decisions.creer", "decisions.annuler", "lots.creer", "escalades.creer", "escalades.lire", "contestations.lire", "exports.creer"]
         : ["dossiers.lire", "decisions.creer", "decisions.annuler", "lots.creer", "escalades.creer", "escalades.lire", "configuration.lire", "configuration.modifier", "agents.essayer", "agents.suspendre", "agents.reprendre", "droits.lire", "droits.modifier", "indicateurs.acceptation.lire"];
     if (forbidden.some((permission) => permissions.includes(permission))) {
       throw new ApiException(422, "REGLE_STRUCTURELLE_VIOLEE", `Le profil ${role} ne peut pas recevoir un droit structurellement interdit.`);
