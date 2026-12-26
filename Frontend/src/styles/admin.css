@@ -769,3 +769,111 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A04 Acceptance Report */
+.a-acceptance-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s4);
+}
+
+.a-acceptance-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--uc04-s3);
+}
+
+.a-acceptance-presets {
+  display: flex;
+  align-items: center;
+  gap: var(--uc04-s2);
+  flex-wrap: wrap;
+}
+
+.a-acceptance-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.a-acceptance-rate__value {
+  color: var(--uc04-ink);
+  font-size: var(--uc04-text-2xl);
+  line-height: 1.15;
+}
+
+.a-acceptance-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--uc04-s2);
+  margin: 0;
+}
+
+.a-acceptance-counts > div {
+  min-width: 0;
+  padding: var(--uc04-s3);
+  border: 1px solid var(--uc04-rule);
+  border-radius: var(--uc04-r-control);
+  background: var(--uc04-panel);
+}
+
+.a-acceptance-counts dt {
+  color: var(--uc04-ink-2);
+  font-size: var(--uc04-text-xs);
+}
+
+.a-acceptance-counts dd {
+  margin: 4px 0 0;
+  color: var(--uc04-ink);
+  font-size: var(--uc04-text-lg);
+  font-weight: 700;
+}
+
+.a-acceptance-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s3);
+}
+
+.a-acceptance-chart__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 2fr) auto;
+  align-items: center;
+  gap: var(--uc04-s3);
+}
+
+.a-acceptance-chart__label {
+  min-width: 0;
+  color: var(--uc04-ink);
+  font-size: var(--uc04-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.a-acceptance-chart__track {
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--uc04-r-tag);
+  background: var(--uc04-rule);
+}
+
+.a-acceptance-chart__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--uc04-human);
+  transition: width 180ms var(--uc04-ease-out);
+}
+
+@media (max-width: 900px) {
+  .a-acceptance-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .a-acceptance-filter-grid,
+  .a-acceptance-chart__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

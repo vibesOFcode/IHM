@@ -12,6 +12,7 @@ import {
 } from "../mocks/store";
 import { TopBar } from "../components/TopBar";
 import { AdminAgentsOverview } from "../components/admin/AdminAgentsOverview";
+import { AdminAcceptanceView } from "../components/admin/AdminAcceptanceView";
 import { AdminRightsMatrixView } from "../components/admin/AdminRightsMatrixView";
 import {
   AdminAgentConfigView,
@@ -271,12 +272,7 @@ export function AdminPage() {
               onSaved={() => void loadEvents()}
             />
           ) : (
-            <section className="a-placeholder-card" aria-labelledby="acceptance-placeholder-title">
-              <h2 id="acceptance-placeholder-title" className="a-section__title">
-                {t.admin.acceptance.heading}
-              </h2>
-              <p className="v-empty__body">{t.admin.acceptance.disclaimerBody}</p>
-            </section>
+            <AdminAcceptanceView userId={currentUser.id} agents={agents} />
           )}
         </div>
       </main>
