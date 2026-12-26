@@ -188,6 +188,12 @@ export const STRUCTURALLY_FORBIDDEN_BY_ROLE: Record<UserRole, ReadonlySet<string
   ]),
 };
 
+export const STRUCTURALLY_REQUIRED_BY_ROLE: Record<UserRole, ReadonlySet<string>> = {
+  gestionnaire: new Set(),
+  administrateur: new Set(["droits.lire", "droits.modifier"]),
+  auditeur: new Set(),
+};
+
 export const ALL_SCOPES: readonly string[] = [
   "remboursements",
   "factures",

@@ -335,6 +335,12 @@ function validateRightsMatrix(input: unknown): RightsMatrix["profils"] {
     if (forbidden.some((permission) => permissions.includes(permission))) {
       throw new ApiException(422, "REGLE_STRUCTURELLE_VIOLEE", `Le profil ${role} ne peut pas recevoir un droit structurellement interdit.`);
     }
+    if (
+      role === "administrateur" &&
+      ["droits.lire", "droits.modifier"].some((permission) => !permissions.includes(permission))
+    ) {
+      throw new ApiException(422, "REGLE_STRUCTURELLE_VIOLEE", "Le profil administrateur doit conserver les droits de gestion de la matrice.");
+    }
     if (new Set(permissions).size !== permissions.length || new Set(grant.perimetres).size !== grant.perimetres.length) {
       throw new ApiException(422, "VALIDATION_ECHOUEE", `Le profil ${role} contient des doublons.`);
     }

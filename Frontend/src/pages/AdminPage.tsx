@@ -12,6 +12,7 @@ import {
 } from "../mocks/store";
 import { TopBar } from "../components/TopBar";
 import { AdminAgentsOverview } from "../components/admin/AdminAgentsOverview";
+import { AdminRightsMatrixView } from "../components/admin/AdminRightsMatrixView";
 import {
   AdminAgentConfigView,
   type AgentConfigDraft,
@@ -265,12 +266,10 @@ export function AdminPage() {
               </>
             )
           ) : tab === "droits" ? (
-            <section className="a-placeholder-card" aria-labelledby="rights-placeholder-title">
-              <h2 id="rights-placeholder-title" className="a-section__title">
-                {t.admin.rights.heading}
-              </h2>
-              <p className="v-empty__body">{t.admin.rights.intro}</p>
-            </section>
+            <AdminRightsMatrixView
+              userId={currentUser.id}
+              onSaved={() => void loadEvents()}
+            />
           ) : (
             <section className="a-placeholder-card" aria-labelledby="acceptance-placeholder-title">
               <h2 id="acceptance-placeholder-title" className="a-section__title">

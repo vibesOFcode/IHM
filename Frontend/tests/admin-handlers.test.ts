@@ -269,6 +269,26 @@ describe("UC04 Mock Backend — Vue Administrateur (A01–A05 & filtrage dossier
     expect(initial.data.version).toBe(1);
     expect(initial.data.profils.administrateur.permissions).toContain("evenements.lire");
 
+    for (const requiredPermission of ["droits.lire", "droits.modifier"]) {
+      const missingAdminRight = await api("/droits", {
+        method: "PUT",
+        body: {
+          versionAttendue: 1,
+          profils: {
+            ...initial.data.profils,
+            administrateur: {
+              ...initial.data.profils.administrateur,
+              permissions: initial.data.profils.administrateur.permissions.filter(
+                (permission: string) => permission !== requiredPermission,
+              ),
+            },
+          },
+        },
+      });
+      expect(missingAdminRight.status).toBe(422);
+      expect(missingAdminRight.data.erreur.code).toBe("REGLE_STRUCTURELLE_VIOLEE");
+    }
+
     // Structural violation: granting decisions.creer to administrateur is rejected (422)
     const violation = await api("/droits", {
       method: "PUT",

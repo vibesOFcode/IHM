@@ -653,3 +653,119 @@
     min-width: 0;
   }
 }
+
+/* A03 Rights Matrix */
+.a-rights-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s4);
+}
+
+.a-rights-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--uc04-rule);
+  border-radius: var(--uc04-r-control);
+}
+
+.a-rights-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  background: var(--uc04-sheet);
+}
+
+.a-rights-table th,
+.a-rights-table td {
+  padding: 12px;
+  border-block-end: 1px solid var(--uc04-rule);
+}
+
+.a-rights-table thead th {
+  background: var(--uc04-panel);
+  color: var(--uc04-ink);
+  font-size: var(--uc04-text-sm);
+  text-align: center;
+}
+
+.a-rights-table thead th:first-child {
+  min-width: 260px;
+  text-align: start;
+}
+
+.a-rights-table tbody th {
+  min-width: 260px;
+  color: var(--uc04-ink);
+  font-size: var(--uc04-text-sm);
+  font-weight: 600;
+  text-align: start;
+}
+
+.a-rights-table tbody td {
+  min-width: 140px;
+  text-align: center;
+  vertical-align: top;
+}
+
+.a-rights-cell {
+  display: flex;
+  min-height: 40px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.a-rights-cell--locked {
+  cursor: not-allowed;
+}
+
+.a-rights-permission-id {
+  display: block;
+  margin-block-start: 3px;
+}
+
+.a-rights-lock-reason {
+  display: flex;
+  max-width: 190px;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--uc04-ink-2);
+  font-size: var(--uc04-text-xs);
+  font-weight: 400;
+  text-align: center;
+}
+
+.a-rights-scopes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--uc04-s3);
+}
+
+.a-rights-profile {
+  min-width: 0;
+  margin: 0;
+  padding: var(--uc04-s4);
+  border: 1px solid var(--uc04-rule);
+  border-radius: var(--uc04-r-control);
+  background: var(--uc04-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--uc04-s2);
+}
+
+.a-rights-profile legend {
+  padding-inline: 6px;
+}
+
+.a-rights-footer-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .a-rights-scopes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -397,8 +397,9 @@ export function AdminAgentConfigView({
       savedTrial.candidateSignature === candidateSignature &&
       savedTrial.baseVersion === config.versionConfiguration,
   );
+  const trialIsCurrent = trialIsFresh && !staleBanner;
   const canActivate = Boolean(
-    savedTrial && trialIsFresh && savedTrial.trial.activable && !hasInvalidThreshold && !staleBanner,
+    savedTrial && trialIsCurrent && savedTrial.trial.activable && !hasInvalidThreshold,
   );
 
   const displayName = localizeAgentName(config?.nom ?? agentSummary.nom, locale);
@@ -1308,16 +1309,20 @@ export function AdminAgentConfigView({
               <div className="v-recap" role="region" aria-label={t.admin.trial.resultTitle}>
                 <div className="a-section__head">
                   <p className="v-recap__title">{t.admin.trial.resultTitle}</p>
-                  <span className={`v-tag ${savedTrial.trial.activable ? "v-tag--human" : "v-tag--warn"}`}>
-                    {savedTrial.trial.activable ? (
+                  <span
+                    className={`v-tag ${trialIsCurrent && savedTrial.trial.activable ? "v-tag--human" : "v-tag--warn"}`}
+                  >
+                    {trialIsCurrent && savedTrial.trial.activable ? (
                       <ShieldCheck size={13} aria-hidden="true" />
                     ) : (
                       <AlertTriangle size={13} aria-hidden="true" />
                     )}
                     <span>
-                      {savedTrial.trial.activable
-                        ? t.admin.trial.activable
-                        : t.admin.trial.blocked}
+                      {!trialIsCurrent
+                        ? t.admin.trial.staleBadge
+                        : savedTrial.trial.activable
+                          ? t.admin.trial.activable
+                          : t.admin.trial.blocked}
                     </span>
                   </span>
                 </div>
