@@ -153,3 +153,96 @@ export function localizeFactValue(val: string, locale: Locale): string {
 export function localizeJustification(text: string, locale: Locale): string {
   return locale === "ar" ? JUSTIFICATIONS_AR[text] ?? text : text;
 }
+
+/* --- Glossaire Administrateur (A01–A05) --- */
+
+const THRESHOLD_LABELS: Record<Locale, Record<string, string>> = {
+  fr: {
+    "seuil-revue": "Seuil de revue renforcée",
+    "seuil-concordance": "Seuil de concordance facture",
+  },
+  ar: {
+    "seuil-revue": "عتبة المراجعة المشددة",
+    "seuil-concordance": "عتبة تطابق الفاتورة",
+  },
+};
+
+const THRESHOLD_EFFECTS_AR: Record<string, string> = {
+  "Oriente les dossiers vers une revue renforcée.":
+    "يوجّه الملفات نحو مراجعة بشرية مشددة.",
+  "Signale les factures nécessitant une vérification humaine.":
+    "ينبّه إلى الفواتير التي تتطلب تحققاً بشرياً.",
+};
+
+const PERMISSION_LABELS: Record<Locale, Record<string, string>> = {
+  fr: {
+    "dossiers.lire": "Consulter la file et les dossiers",
+    "decisions.creer": "Valider, corriger ou rejeter un dossier",
+    "decisions.annuler": "Annuler une décision récente (< 24 h)",
+    "lots.creer": "Créer un lot de validations",
+    "escalades.creer": "Escalader un dossier vers un expert",
+    "escalades.lire": "Suivre les escalades",
+    "evenements.lire": "Lire les événements autorisés",
+    "configuration.lire": "Lire la configuration des agents",
+    "configuration.modifier": "Modifier seuils et règles d’un agent",
+    "agents.essayer": "Essayer une configuration candidate",
+    "agents.suspendre": "Suspendre un agent",
+    "agents.reprendre": "Reprendre un agent suspendu",
+    "droits.lire": "Lire la matrice des droits",
+    "droits.modifier": "Modifier la matrice des droits",
+    "indicateurs.acceptation.lire": "Consulter le taux d’acceptation",
+    "contestations.lire": "Consulter les décisions contestées",
+    "exports.creer": "Exporter le journal d’audit (CSV)",
+  },
+  ar: {
+    "dossiers.lire": "الاطلاع على القائمة والملفات",
+    "decisions.creer": "المصادقة على ملف أو تصحيحه أو رفضه",
+    "decisions.annuler": "إلغاء قرار حديث (< 24 ساعة)",
+    "lots.creer": "إنشاء دفعة مصادقات جماعية",
+    "escalades.creer": "إحالة ملف إلى خبير",
+    "escalades.lire": "تتبع الإحالات",
+    "evenements.lire": "قراءة الأحداث المسموح بها",
+    "configuration.lire": "قراءة إعدادات الوكلاء",
+    "configuration.modifier": "تعديل عتبات وقواعد الوكيل",
+    "agents.essayer": "اختبار إعدادات مرشحة",
+    "agents.suspendre": "إيقاف وكيل",
+    "agents.reprendre": "استئناف وكيل موقوف",
+    "droits.lire": "قراءة مصفوفة الصلاحيات",
+    "droits.modifier": "تعديل مصفوفة الصلاحيات",
+    "indicateurs.acceptation.lire": "الاطلاع على نسبة القبول",
+    "contestations.lire": "الاطلاع على القرارات المعترض عليها",
+    "exports.creer": "تصدير سجل التدقيق (CSV)",
+  },
+};
+
+const TRIAL_WARNINGS: Record<Locale, Record<string, string>> = {
+  fr: {
+    piece_justificative_a_verifier: "Pièce justificative obligatoire manquante à vérifier.",
+    aucune_regle_simulee: "Aucune règle simulable n’a correspondu à ce cas de test.",
+  },
+  ar: {
+    piece_justificative_a_verifier: "توجد وثيقة إلزامية ناقصة تحتاج إلى تحقق.",
+    aucune_regle_simulee: "لم تتطابق أي قاعدة قابلة للمحاكاة مع هذه الحالة.",
+  },
+};
+
+export function localizeThresholdLabel(id: string, locale: Locale): string {
+  return THRESHOLD_LABELS[locale][id] ?? id;
+}
+
+export function localizeThresholdEffect(effect: string, locale: Locale): string {
+  return locale === "ar" ? THRESHOLD_EFFECTS_AR[effect] ?? effect : effect;
+}
+
+export function localizeThresholdUnit(unit: string, locale: Locale): string {
+  if (unit === "pourcent") return "%";
+  return locale === "ar" ? unit : unit;
+}
+
+export function localizePermissionLabel(permission: string, locale: Locale): string {
+  return PERMISSION_LABELS[locale][permission] ?? permission;
+}
+
+export function localizeTrialWarning(warning: string, locale: Locale): string {
+  return TRIAL_WARNINGS[locale][warning] ?? warning;
+}
