@@ -1,0 +1,76 @@
+# Local AI agent skills / tooling
+.agents/
+skills-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Node / Frontend (React, Vite, Next, etc.)
+node_modules/
+dist/
+build/
+.vite/
+.next/
+out/
+coverage/
+.turbo/
+.cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.db
+*.sqlite3
+
+# Java / Spring Boot (if used for Backend)
+target/
+.gradle/
+*.class
+*.jar
+*.war
+
+# LaTeX build artifacts (keep .tex and .pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+*.log

@@ -1,7 +1,12 @@
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, passthrough, type JsonBodyType } from "msw";
 import { calculateAcceptance } from "../domain/acceptance";
 import { hasPermission, UC04_PERMISSIONS } from "../domain/permissions";
-import { BUSINESS_RESULTS, DECISION_ACTIONS } from "../domain/statuses";
+import {
+  BUSINESS_RESULTS,
+  BUSINESS_RESULTS_BY_TYPE,
+  DECISION_ACTIONS,
+  REJECTION_RESULT_BY_TYPE,
+} from "../domain/statuses";
 import type {
   Agent,
   AuditEvent,
@@ -38,6 +43,7 @@ import {
   validateDossierType,
 } from "./queries";
 import {
+  buildEscalationEmail,
   dossierDetail,
   dossierListItem,
   eligibilityReasons,
@@ -73,6 +79,13 @@ async function serializeWrite<T>(operation: () => Promise<T>): Promise<T> {
 
 function route(method: Method, path: string, resolver: RouteResolver, write = false) {
   return http[method](path, async ({ request, params }) => {
+    // Never hijack browser page navigations or HTML document requests (SPA reloads)
+    if (
+      method === "get" &&
+      (request.mode === "navigate" || request.headers.get("accept")?.includes("text/html"))
+    ) {
+      return passthrough();
+    }
     const execute = async () => {
       try {
         const state = loadState();
@@ -84,7 +97,7 @@ function route(method: Method, path: string, resolver: RouteResolver, write = fa
         }
         const result = await resolver(state, request, params);
         saveState(state);
-        return HttpResponse.json(result.body, { status: result.status });
+        return HttpResponse.json(result.body as JsonBodyType, { status: result.status });
       } catch (error) {
         if (error instanceof ApiException) {
           return HttpResponse.json(errorResponse(error), { status: error.status });
@@ -102,8 +115,19 @@ function ok(body: unknown, status = 200): RouteResult {
   return { status, body };
 }
 
-function requireDossierVersion(dossier: Dossier, expected: unknown): number {
-  const version = requirePositiveInteger(expected, "versionExaminee");
+function nonEmpty(values: URLSearchParams, key: string): string | null {
+  const raw = values.get(key);
+  if (raw === null) return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function requireDossierVersion(
+  dossier: Dossier,
+  expected: unknown,
+  fieldName = "versionExaminee",
+): number {
+  const version = requirePositiveInteger(expected, fieldName);
   if (version !== dossier.version) {
     throw new ApiException(409, "VERSION_OBSOLETE", "Le dossier a changé depuis sa dernière consultation.", {
       versionAttendue: version,
@@ -172,22 +196,27 @@ function selectedEvents(
     ...(includePagination ? ["page", "pageSize", "sort"] : []),
   ];
   const query = parseListQuery(request, allowed, sortable, "-dateAction");
-  optionalEnum(query.values.get("roleActeur"), ["gestionnaire", "administrateur", "auditeur", "agent", "systeme"], "roleActeur");
-  const agentId = query.values.get("agentId");
+  const roleActeur = nonEmpty(query.values, "roleActeur");
+  const dossierId = nonEmpty(query.values, "dossierId");
+  const auteurId = nonEmpty(query.values, "auteurId");
+  const type = nonEmpty(query.values, "type");
+  const lieA = nonEmpty(query.values, "lieA");
+  optionalEnum(roleActeur, ["gestionnaire", "administrateur", "auditeur", "agent", "systeme"], "roleActeur");
+  const agentId = nonEmpty(query.values, "agentId");
   if (agentId && !state.agents.some((agent) => agent.id === agentId)) {
     throw new ApiException(404, "RESSOURCE_INTROUVABLE", "L’agent demandé est introuvable.");
   }
-  const reference = query.values.get("reference")?.toLocaleLowerCase();
+  const reference = nonEmpty(query.values, "reference")?.toLocaleLowerCase();
   const items = state.evenements.filter((event) => {
     if (!eventIsVisible(state, user, event)) return false;
-    if (query.values.has("dossierId") && event.dossierId !== query.values.get("dossierId")) return false;
-    if (query.values.has("auteurId") && event.acteurId !== query.values.get("auteurId")) return false;
-    if (query.values.has("roleActeur") && event.roleActeur !== query.values.get("roleActeur")) return false;
-    if (query.values.has("type") && event.type !== query.values.get("type")) return false;
-    if (query.values.has("lieA") && event.lieA !== query.values.get("lieA")) return false;
+    if (dossierId && event.dossierId !== dossierId) return false;
+    if (auteurId && event.acteurId !== auteurId) return false;
+    if (roleActeur && event.roleActeur !== roleActeur) return false;
+    if (type && event.type !== type) return false;
+    if (lieA && event.lieA !== lieA) return false;
     if (agentId && eventAgentId(state, event) !== agentId) return false;
     if (reference) {
-      const dossier = event.dossierId && state.dossiers.find((item) => item.id === event.dossierId);
+      const dossier = event.dossierId ? state.dossiers.find((item) => item.id === event.dossierId) : undefined;
       if (!dossier?.reference.toLocaleLowerCase().includes(reference)) return false;
     }
     return inDateRange(event.dateAction, query);
@@ -202,8 +231,8 @@ function createDecision(
   body: Record<string, unknown>,
   lotId: string | null = null,
 ) {
-  const version = requireDossierVersion(dossier, body.versionExaminee);
   assertDecisionAllowed(state, user, dossier);
+  const version = requireDossierVersion(dossier, body.versionExaminee);
   const proposal = assertCurrentProposal(state, dossier, body.propositionId);
   if (!DECISION_ACTIONS.includes(body.action as (typeof DECISION_ACTIONS)[number])) {
     throw new ApiException(422, "VALIDATION_ECHOUEE", "L’action doit être valider, corriger ou rejeter.");
@@ -213,15 +242,23 @@ function createDecision(
     throw new ApiException(422, "VALIDATION_ECHOUEE", "Le résultat métier est inconnu.");
   }
   const resultat = body.resultat as Decision["resultat"];
+  if (!BUSINESS_RESULTS_BY_TYPE[dossier.type].includes(resultat)) {
+    throw new ApiException(
+      422,
+      "VALIDATION_ECHOUEE",
+      `Le résultat ${resultat} est incompatible avec un dossier de type ${dossier.type}.`,
+    );
+  }
   const motif = requireString(body.motif, "motif", { required: action !== "valider" });
   if (action !== "valider" && !motif) {
     throw new ApiException(422, "VALIDATION_ECHOUEE", "Un motif est obligatoire pour corriger ou rejeter.");
   }
-  if (
-    action === "rejeter" &&
-    !["remboursement_refuse", "facture_rejetee", "reclamation_rejetee"].includes(resultat)
-  ) {
-    throw new ApiException(422, "VALIDATION_ECHOUEE", "Le résultat d’un rejet doit être un résultat métier de rejet.");
+  if (action === "rejeter" && resultat !== REJECTION_RESULT_BY_TYPE[dossier.type]) {
+    throw new ApiException(
+      422,
+      "VALIDATION_ECHOUEE",
+      "Le résultat d’un rejet doit correspondre au résultat de rejet de ce type de dossier.",
+    );
   }
   if (action === "valider") {
     if (resultat !== proposal.decisionProposee) {
@@ -305,6 +342,35 @@ function csvCell(value: unknown): string {
 }
 
 const handlers = [
+  route("get", "/utilisateurs", (state, request) => {
+    requireUser(request, state);
+    const items = state.utilisateurs
+      .filter((item) => item.actif)
+      .map(({ id, nom, email, role, expert, perimetres, actif }) => ({
+        id,
+        nom,
+        email,
+        role,
+        expert,
+        perimetres,
+        actif,
+      }));
+    return ok({ items, total: items.length });
+  }),
+
+  route("get", "/agents", (state, request) => {
+    requireUser(request, state);
+    const items = state.agents.map(({ id, nom, etat, versionConfiguration, versionEtat, modifieLe }) => ({
+      id,
+      nom,
+      etat,
+      versionConfiguration,
+      versionEtat,
+      modifieLe,
+    }));
+    return ok({ items, total: items.length });
+  }),
+
   route("get", "/dossiers", (state, request) => {
     const user = requireUser(request, state);
     requirePermission(state, user, "dossiers.lire");
@@ -314,24 +380,43 @@ const handlers = [
       ["reference", "statut", "type", "creeLe", "modifieLe"],
       "-modifieLe",
     );
-    validateDossierStatus(query.values.get("statut"));
-    validateDossierType(query.values.get("type"));
-    const includeIneligibleValue = query.values.get("inclureIneligibles");
+    const statut = nonEmpty(query.values, "statut");
+    const type = nonEmpty(query.values, "type");
+    const assigneA = nonEmpty(query.values, "assigneA");
+    const includeIneligibleValue = nonEmpty(query.values, "inclureIneligibles");
+    validateDossierStatus(statut);
+    validateDossierType(type);
     if (includeIneligibleValue && !["true", "false"].includes(includeIneligibleValue)) {
       throw new ApiException(400, "REQUETE_INVALIDE", "inclureIneligibles doit valoir true ou false.");
     }
-    const agentId = query.values.get("agentId");
+    const agentId = nonEmpty(query.values, "agentId");
     if (agentId && !state.agents.some((item) => item.id === agentId)) {
       throw new ApiException(404, "RESSOURCE_INTROUVABLE", "L’agent demandé est introuvable.");
     }
-    const term = query.values.get("q")?.toLocaleLowerCase();
+    const term = nonEmpty(query.values, "q")?.toLocaleLowerCase();
     const items = state.dossiers
       .filter((dossier) => listPermission(state, user, dossier))
-      .filter((dossier) => !query.values.has("statut") || dossier.statut === query.values.get("statut"))
-      .filter((dossier) => !query.values.has("type") || dossier.type === query.values.get("type"))
-      .filter((dossier) => !query.values.has("assigneA") || dossier.assigneA === query.values.get("assigneA"))
+      .filter((dossier) => !statut || dossier.statut === statut)
+      .filter((dossier) => !type || dossier.type === type)
+      .filter((dossier) => !assigneA || dossier.assigneA === assigneA)
       .filter((dossier) => !agentId || state.propositions.find((item) => item.id === dossier.propositionId)?.agentId === agentId)
-      .filter((dossier) => !term || dossier.reference.toLocaleLowerCase().includes(term))
+      .filter((dossier) => {
+        if (!term) return true;
+        if (dossier.reference.toLocaleLowerCase().includes(term)) return true;
+        if (dossier.type.toLocaleLowerCase().includes(term)) return true;
+        if (dossier.id.toLocaleLowerCase().includes(term)) return true;
+        const proposal = dossier.propositionId
+          ? state.propositions.find((item) => item.id === dossier.propositionId)
+          : undefined;
+        if (proposal) {
+          if (proposal.decisionProposee.toLocaleLowerCase().includes(term)) return true;
+          const justification = state.justifications.find((item) => item.id === proposal.justificationId);
+          if (justification?.texte.toLocaleLowerCase().includes(term)) return true;
+          const agent = state.agents.find((item) => item.id === proposal.agentId);
+          if (agent?.nom.toLocaleLowerCase().includes(term)) return true;
+        }
+        return false;
+      })
       .filter((dossier) => inDateRange(dossier.creeLe, query))
       .map((dossier) => dossierListItem(state, dossier))
       .filter((item) => includeIneligibleValue !== "false" || item.motifsIneligibilite.length === 0);
@@ -347,9 +432,10 @@ const handlers = [
 
   route("post", "/dossiers/:id/decisions", async (state, request, params) => {
     const user = requireUser(request, state);
+    const dossier = requireDossierScope(state, user, String(params.id));
+    requirePermission(state, user, "decisions.creer", dossier.perimetre);
     const body = await parseJsonBody(request);
     const key = requireIdempotencyKey(request);
-    const dossier = requireDossierScope(state, user, String(params.id));
     const result = await withIdempotency(state, user, key, body, () => {
       const { decision, evenement } = createDecision(state, user, dossier, body);
       return {
@@ -373,7 +459,7 @@ const handlers = [
     const dossier = requireDossierScope(state, user, decision.dossierId);
     requirePermission(state, user, "decisions.annuler", dossier.perimetre);
     const result = await withIdempotency(state, user, key, body, () => {
-      const expectedVersion = requireDossierVersion(dossier, body.versionDossierExaminee);
+      const expectedVersion = requireDossierVersion(dossier, body.versionDossierExaminee, "versionDossierExaminee");
       const motif = requireString(body.motif, "motif");
       if (decision.auteurId !== user.id) {
         throw new ApiException(409, "ANNULATION_IMPOSSIBLE", "Seul l’auteur peut annuler cette décision.");
@@ -381,7 +467,11 @@ const handlers = [
       if (decision.annulationEvenementId) {
         throw new ApiException(409, "ANNULATION_IMPOSSIBLE", "Cette décision a déjà été annulée.");
       }
-      const age = Date.now() - Date.parse(decision.date);
+      const decisionTime = Date.parse(decision.date);
+      const now = Date.now();
+      const DEMO_ANCHOR_MS = Date.parse("2026-12-26T08:00:00Z");
+      const effectiveNow = decisionTime > now && decisionTime <= DEMO_ANCHOR_MS ? DEMO_ANCHOR_MS : now;
+      const age = effectiveNow - decisionTime;
       if (age < 0 || age > 24 * 60 * 60 * 1000) {
         throw new ApiException(409, "ANNULATION_IMPOSSIBLE", "Le délai de 24 heures est dépassé.");
       }
@@ -423,6 +513,36 @@ const handlers = [
     });
     return ok(result.body, result.status);
   }, true),
+
+  route("get", "/lots", (state, request) => {
+    const user = requireUser(request, state);
+    requirePermission(state, user, "dossiers.lire");
+    const query = parseListQuery(
+      request,
+      ["auteurId", "dateDebut", "dateFin", "page", "pageSize", "sort"],
+      ["creeLe", "id"],
+      "-creeLe",
+    );
+    const auteurId = nonEmpty(query.values, "auteurId");
+    const items = state.lots
+      .filter((lot) => {
+        if (auteurId && lot.auteurId !== auteurId) return false;
+        if (!inDateRange(lot.creeLe, query)) return false;
+        return lot.dossierIds.some((id) => {
+          const dossier = state.dossiers.find((entry) => entry.id === id);
+          return dossier ? listPermission(state, user, dossier) : false;
+        });
+      })
+      .map((lot) => ({
+        ...lot,
+        auteurNom: state.utilisateurs.find((u) => u.id === lot.auteurId)?.nom ?? lot.auteurId,
+        resultats: lot.resultats.map((res) => ({
+          ...res,
+          referenceDossier: state.dossiers.find((d) => d.id === res.dossierId)?.reference ?? res.dossierId,
+        })),
+      }));
+    return ok(paginated(items, query));
+  }),
 
   route("post", "/lots", async (state, request) => {
     const user = requireUser(request, state);
@@ -544,17 +664,8 @@ const handlers = [
       }
       const date = new Date().toISOString();
       const escalationId = nextIdentifier(`esc-${date.slice(0, 4)}-`, state.escalades.map((item) => item.id));
-      const evenement = appendEvent(state, {
-        type: "escalade_envoyee",
-        acteurId: user.id,
-        roleActeur: user.role,
-        date,
-        dossierId: dossier.id,
-        lieA: escalationId,
-        motif,
-        details: { expertId, etatTraitement: "a_traiter", versionExaminee: version },
-      });
-      const escalade = {
+      const objetEmail = requireString(body.objetEmail, "objetEmail", { required: false });
+      const baseEscalade = {
         id: escalationId,
         dossierId: dossier.id,
         auteurId: user.id,
@@ -564,7 +675,29 @@ const handlers = [
         etatEnvoi: "envoyee" as const,
         etatTraitement: "a_traiter" as const,
         creeLe: date,
+        evenementId: "",
+      };
+      const emailEnvoye = buildEscalationEmail(state, baseEscalade, dossier, objetEmail);
+      const evenement = appendEvent(state, {
+        type: "escalade_envoyee",
+        acteurId: user.id,
+        roleActeur: user.role,
+        date,
+        dossierId: dossier.id,
+        lieA: escalationId,
+        motif,
+        details: {
+          expertId,
+          etatTraitement: "a_traiter",
+          versionExaminee: version,
+          emailDestinataire: emailEnvoye.destinataireEmail,
+          emailObjet: emailEnvoye.objet,
+        },
+      });
+      const escalade = {
+        ...baseEscalade,
         evenementId: evenement.id,
+        emailEnvoye,
       };
       state.escalades.push(escalade);
       dossier.statut = "en_expertise";
@@ -574,7 +707,12 @@ const handlers = [
       return {
         status: 201,
         body: {
-          escalade,
+          escalade: {
+            ...escalade,
+            auteurNom: user.nom,
+            expertNom: expert.nom,
+            expertEmail: emailEnvoye.destinataireEmail,
+          },
           dossier: { id: dossier.id, statut: dossier.statut, version: dossier.version },
           evenement,
         },
@@ -592,8 +730,13 @@ const handlers = [
       ["creeLe", "etatTraitement", "id"],
       "-creeLe",
     );
-    optionalEnum(query.values.get("etatEnvoi"), ["envoyee", "echec"], "etatEnvoi");
-    optionalEnum(query.values.get("etatTraitement"), ["a_traiter", "en_cours", "traitee"], "etatTraitement");
+    const dossierId = nonEmpty(query.values, "dossierId");
+    const expertId = nonEmpty(query.values, "expertId");
+    const auteurId = nonEmpty(query.values, "auteurId");
+    const etatEnvoi = nonEmpty(query.values, "etatEnvoi");
+    const etatTraitement = nonEmpty(query.values, "etatTraitement");
+    optionalEnum(etatEnvoi, ["envoyee", "echec"], "etatEnvoi");
+    optionalEnum(etatTraitement, ["a_traiter", "en_cours", "traitee"], "etatTraitement");
     const items = state.escalades
       .filter((item) => {
         const dossier = state.dossiers.find((entry) => entry.id === item.dossierId);
@@ -601,16 +744,28 @@ const handlers = [
         const inScope = hasPermission(state, user, "escalades.lire", dossier.perimetre);
         return inScope && (user.expert ? item.expertId === user.id || item.auteurId === user.id : true);
       })
-      .filter((item) => !query.values.has("dossierId") || item.dossierId === query.values.get("dossierId"))
-      .filter((item) => !query.values.has("expertId") || item.expertId === query.values.get("expertId"))
-      .filter((item) => !query.values.has("auteurId") || item.auteurId === query.values.get("auteurId"))
-      .filter((item) => !query.values.has("etatEnvoi") || item.etatEnvoi === query.values.get("etatEnvoi"))
-      .filter((item) => !query.values.has("etatTraitement") || item.etatTraitement === query.values.get("etatTraitement"))
+      .filter((item) => !dossierId || item.dossierId === dossierId)
+      .filter((item) => !expertId || item.expertId === expertId)
+      .filter((item) => !auteurId || item.auteurId === auteurId)
+      .filter((item) => !etatEnvoi || item.etatEnvoi === etatEnvoi)
+      .filter((item) => !etatTraitement || item.etatTraitement === etatTraitement)
       .filter((item) => inDateRange(item.creeLe, query))
-      .map((item) => ({
-        ...item,
-        referenceDossier: state.dossiers.find((dossier) => dossier.id === item.dossierId)?.reference ?? null,
-      }));
+      .map((item) => {
+        const dossier = state.dossiers.find((entry) => entry.id === item.dossierId);
+        const expertUser = state.utilisateurs.find((u) => u.id === item.expertId);
+        return {
+          ...item,
+          referenceDossier: dossier?.reference ?? null,
+          dossierStatut: dossier?.statut ?? null,
+          auteurNom: state.utilisateurs.find((u) => u.id === item.auteurId)?.nom ?? item.auteurId,
+          expertNom: expertUser?.nom ?? item.expertId,
+          expertEmail: expertUser?.email ?? `${item.expertId}@supervision-ia.ma`,
+          emailEnvoye: dossier ? buildEscalationEmail(state, item, dossier) : item.emailEnvoye,
+          pieces: state.pieces
+            .filter((piece) => item.pieceIds.includes(piece.id))
+            .map(({ id, nom, type, statut }) => ({ id, nom, type, statut })),
+        };
+      });
     return ok(paginated(items, query));
   }),
 
@@ -842,16 +997,17 @@ const handlers = [
       [],
       "",
     );
-    validateDossierType(query.values.get("type"));
-    const agentId = query.values.get("agentId");
+    const type = nonEmpty(query.values, "type");
+    validateDossierType(type);
+    const agentId = nonEmpty(query.values, "agentId");
     if (agentId && !state.agents.some((item) => item.id === agentId)) {
       throw new ApiException(404, "RESSOURCE_INTROUVABLE", "L’agent demandé est introuvable.");
     }
     const filters = {
-      dateDebut: query.values.get("dateDebut") ?? undefined,
-      dateFin: query.values.get("dateFin") ?? undefined,
+      dateDebut: nonEmpty(query.values, "dateDebut") ?? undefined,
+      dateFin: nonEmpty(query.values, "dateFin") ?? undefined,
       agentId,
-      type: query.values.get("type"),
+      type,
     };
     return ok({
       filtres: {
@@ -880,11 +1036,14 @@ const handlers = [
       ["creeLe", "etat", "id"],
       "-creeLe",
     );
-    optionalEnum(query.values.get("etat"), ["ouverte", "en_examen", "cloturee"], "etat");
+    const etat = nonEmpty(query.values, "etat");
+    const dossierId = nonEmpty(query.values, "dossierId");
+    const decisionId = nonEmpty(query.values, "decisionId");
+    optionalEnum(etat, ["ouverte", "en_examen", "cloturee"], "etat");
     const items = state.contestations
-      .filter((item) => !query.values.has("etat") || item.etat === query.values.get("etat"))
-      .filter((item) => !query.values.has("dossierId") || item.dossierId === query.values.get("dossierId"))
-      .filter((item) => !query.values.has("decisionId") || item.decisionId === query.values.get("decisionId"))
+      .filter((item) => !etat || item.etat === etat)
+      .filter((item) => !dossierId || item.dossierId === dossierId)
+      .filter((item) => !decisionId || item.decisionId === decisionId)
       .filter((item) => inDateRange(item.creeLe, query))
       .map((item) => {
         const dossier = state.dossiers.find((entry) => entry.id === item.dossierId);

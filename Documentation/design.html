@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design System — UC04 Supervision d’agents IA métier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --uc04-nav-bg: #111824;
+        --uc04-nav-surface: #1b2536;
+        --uc04-nav-border: rgba(255, 255, 255, 0.1);
+        --uc04-nav-ink: #f8fafc;
+        --uc04-nav-ink-muted: #94a3b8;
+
+        --uc04-paper: #eef0ec;
+        --uc04-panel: #f7f8f6;
+        --uc04-sheet: #ffffff;
+        --uc04-ink: #111827;
+        --uc04-ink-2: #475467;
+        --uc04-ink-3: #667085;
+        --uc04-rule: #dde2dc;
+        --uc04-rule-strong: #bcc5bc;
+        --uc04-hover: #eff2ee;
+        --uc04-selected: #e6f3ef;
+
+        --uc04-human: #0d6e5e;
+        --uc04-human-strong: #085044;
+        --uc04-human-surface: #e6f4f1;
+        --uc04-human-rule: #8cc7ba;
+
+        --uc04-ai: #5b35d5;
+        --uc04-ai-strong: #4523b2;
+        --uc04-ai-surface: #f4f1fe;
+        --uc04-ai-surface-end: #ebe5fd;
+        --uc04-ai-rule: #c4b5fd;
+
+        --uc04-warn: #924f00;
+        --uc04-warn-surface: #fef5e7;
+        --uc04-warn-rule: #e7c285;
+        --uc04-danger: #b4232a;
+        --uc04-danger-strong: #911a20;
+        --uc04-danger-surface: #fdf0ef;
+        --uc04-danger-rule: #ebaeb0;
+        --uc04-expert: #1e4e8c;
+        --uc04-expert-surface: #ecf3fc;
+        --uc04-expert-rule: #a8c5eb;
+        --uc04-contest: #8e1d55;
+        --uc04-contest-surface: #fbebf3;
+        --uc04-contest-rule: #e3a9c6;
+
+        --uc04-font-sans: "Golos Text", "IBM Plex Sans Arabic", system-ui, sans-serif;
+        --uc04-font-mono: "JetBrains Mono", ui-monospace, monospace;
+        --uc04-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --uc04-shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
+        --uc04-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px -4px rgba(17, 24, 39, 0.07);
+        --uc04-shadow-md: 0 2px 6px rgba(17, 24, 39, 0.06), 0 12px 28px -10px rgba(17, 24, 39, 0.12);
+        --uc04-shadow-human: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(13, 110, 94, 0.24);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: var(--uc04-font-sans);
+        background: var(--uc04-paper);
+        color: var(--uc04-ink);
+        font-size: 14px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      :focus-visible { outline: 2px solid var(--uc04-human); outline-offset: 2px; }
+      .mono { font-family: var(--uc04-font-mono); direction: ltr; unicode-bidi: isolate; display: inline-block; }
+      .money { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 700; }
+
+      /* Masthead */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--uc04-nav-bg);
+        color: var(--uc04-nav-ink);
+        border-bottom: 1px solid var(--uc04-nav-border);
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        box-shadow: 0 2px 12px rgba(11, 17, 29, 0.18);
+      }
+      .title-group { display: flex; align-items: center; gap: 10px; }
+      .uc-pill {
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: rgba(94, 234, 212, 0.12);
+        border: 1px solid rgba(94, 234, 212, 0.28);
+        color: #7ee7d8;
+        font: 600 11px/1 var(--uc04-font-mono);
+      }
+      .app-title { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+      nav { display: flex; gap: 6px; flex-wrap: wrap; }
+      nav a {
+        color: var(--uc04-nav-ink-muted);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+      nav a:hover { background: var(--uc04-nav-surface); color: #fff; }
+      .lang-switch {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--uc04-nav-surface);
+        border: 1px solid var(--uc04-nav-border);
+      }
+      .lang-switch button {
+        border: 0;
+        background: transparent;
+        color: var(--uc04-nav-ink-muted);
+        padding: 6px 11px;
+        border-radius: 5px;
+        font: 600 12px/1 var(--uc04-font-sans);
+        cursor: pointer;
+        transition: transform 130ms var(--uc04-ease-out), background-color 140ms ease, color 140ms ease;
+      }
+      .lang-switch button:active { transform: scale(0.96); }
+      .lang-switch button[aria-pressed="true"] { background: #fff; color: var(--uc04-ink); }
+
+      main {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+
+      .intro {
+        background: var(--uc04-sheet);
+        border: 1px solid var(--uc04-rule);
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: var(--uc04-shadow-sm);
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: center;
+      }
+      .intro h1 { margin: 0 0 10px; font-size: 26px; letter-spacing: -0.03em; line-height: 1.2; }
+      .intro p { margin: 0; color: var(--uc04-ink-2); max-width: 65ch; }
+      .principle-list {
+        display: grid;
+        gap: 8px;
+        background: var(--uc04-panel);
+        border: 1px solid var(--uc04-rule);
+        border-radius: 10px;
+        padding: 16px;
+        font-size: 13px;
+      }
+      .principle-list div { display: flex; justify-content: space-between; gap: 12px; }
+      .principle-list strong { color: var(--uc04-ink); }
+      .principle-list span { color: var(--uc04-ink-2); }
+
+      section.block {
+        background: var(--uc04-sheet);
+        border: 1px solid var(--uc04-rule);
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: var(--uc04-shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--uc04-rule); padding-bottom: 12px; }
+      .block-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+      .block-head p { margin: 0; color: var(--uc04-ink-2); font-size: 13px; }
+
+      /* Swatches */
+      .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+      .swatch {
+        border: 1px solid var(--uc04-rule);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--uc04-sheet);
+        cursor: pointer;
+        text-align: start;
+        padding: 0;
+        font: inherit;
+        transition: transform 140ms var(--uc04-ease-out), box-shadow 150ms ease, border-color 150ms ease;
+      }
+      .swatch:hover { border-color: var(--uc04-rule-strong); box-shadow: var(--uc04-shadow-sm); transform: translateY(-1px); }
+      .swatch:active { transform: scale(0.98); }
+      .swatch-color { height: 64px; padding: 10px; display: flex; align-items: flex-end; justify-content: space-between; font: 600 11px/1 var(--uc04-font-mono); }
+      .swatch-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+      .swatch-name { font-weight: 700; font-size: 13px; }
+      .swatch-role { font-size: 12px; color: var(--uc04-ink-2); }
+
+      /* Tags */
+      .tag-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 5px;
+        border: 1px solid transparent;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .tag--ai { background: var(--uc04-ai-surface); color: var(--uc04-ai); border-color: var(--uc04-ai-rule); }
+      .tag--human { background: var(--uc04-human-surface); color: var(--uc04-human-strong); border-color: var(--uc04-human-rule); }
+      .tag--warn { background: var(--uc04-warn-surface); color: var(--uc04-warn); border-color: var(--uc04-warn-rule); }
+      .tag--danger { background: var(--uc04-danger-surface); color: var(--uc04-danger); border-color: var(--uc04-danger-rule); }
+      .tag--expert { background: var(--uc04-expert-surface); color: var(--uc04-expert); border-color: var(--uc04-expert-rule); }
+      .tag--contest { background: var(--uc04-contest-surface); color: var(--uc04-contest); border-color: var(--uc04-contest-rule); }
+      .tag--neutral { background: var(--uc04-panel); color: var(--uc04-ink-2); border-color: var(--uc04-rule); }
+
+      /* Buttons */
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .btn {
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--uc04-rule-strong);
+        background: var(--uc04-sheet);
+        color: var(--uc04-ink);
+        font: 600 13px/1.2 var(--uc04-font-sans);
+        cursor: pointer;
+        box-shadow: var(--uc04-shadow-xs);
+        transition: transform 140ms var(--uc04-ease-out), background-color 150ms ease, box-shadow 150ms ease;
+      }
+      .btn:hover:not(:disabled) { background: var(--uc04-hover); box-shadow: var(--uc04-shadow-sm); }
+      .btn:active:not(:disabled) { transform: scale(0.97) translateY(1px); box-shadow: none; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+      .btn--primary { background: var(--uc04-human); border-color: var(--uc04-human); color: #fff; box-shadow: var(--uc04-shadow-human); }
+      .btn--primary:hover:not(:disabled) { background: var(--uc04-human-strong); }
+      .btn--danger { background: var(--uc04-danger); border-color: var(--uc04-danger); color: #fff; }
+      .btn--danger:hover:not(:disabled) { background: var(--uc04-danger-strong); }
+      .btn--expert { background: var(--uc04-expert); border-color: var(--uc04-expert); color: #fff; }
+      .btn--expert:hover:not(:disabled) { background: #173d70; }
+
+      /* Interactive Sliding Tabs Demo */
+      .demo-tabs {
+        position: relative;
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        background: var(--uc04-paper);
+        border: 1px solid var(--uc04-rule);
+      }
+      .demo-tabs__pill {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        border-radius: 7px;
+        background: var(--uc04-sheet);
+        border: 1px solid var(--uc04-rule-strong);
+        box-shadow: var(--uc04-shadow-xs);
+        transition: transform 260ms var(--uc04-ease-out), width 260ms var(--uc04-ease-out);
+        pointer-events: none;
+      }
+      .demo-tab {
+        position: relative;
+        z-index: 1;
+        border: 0;
+        background: transparent;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font: 600 13px/1 var(--uc04-font-sans);
+        color: var(--uc04-ink-2);
+        cursor: pointer;
+      }
+      .demo-tab[aria-selected="true"] { color: var(--uc04-ink); }
+
+      /* Split Demo: AI Sheet + Email Specimen */
+      .specimen-grid { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 18px; align-items: start; }
+      .ai-card { border: 1px solid var(--uc04-ai-rule); border-radius: 12px; overflow: hidden; }
+      .ai-card__head { padding: 14px 16px; background: linear-gradient(135deg, var(--uc04-ai-surface), var(--uc04-ai-surface-end)); border-bottom: 1px solid var(--uc04-ai-rule); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .ai-card__body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+      .email-card { border: 1px solid var(--uc04-expert-rule); border-radius: 12px; overflow: hidden; }
+      .email-card__head { padding: 12px 16px; background: var(--uc04-expert-surface); border-bottom: 1px solid var(--uc04-expert-rule); font-weight: 700; font-size: 13px; color: var(--uc04-expert); display: flex; justify-content: space-between; }
+      .email-card__body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+      .kv-box { border: 1px solid var(--uc04-rule); border-radius: 8px; background: var(--uc04-panel); overflow: hidden; }
+      .kv-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--uc04-rule); font-size: 12px; }
+      .kv-row:last-child { border-bottom: 0; }
+
+      /* Table */
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { padding: 10px 12px; border-bottom: 1px solid var(--uc04-rule); text-align: start; }
+      th { background: var(--uc04-panel); font-size: 12px; color: var(--uc04-ink-2); }
+
+      /* Toast notice */
+      #copy-toast {
+        position: fixed;
+        inset-block-end: 20px;
+        inset-inline-end: 20px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--uc04-nav-bg);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 180ms var(--uc04-ease-out), transform 180ms var(--uc04-ease-out);
+        pointer-events: none;
+      }
+      #copy-toast.show { opacity: 1; transform: translateY(0); }
+
+      @media (max-width: 900px) {
+        .intro, .specimen-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title-group">
+        <span class="uc-pill">UC04</span>
+        <span class="app-title" data-i18n="title">Design System — Supervision d’agents IA métier</span>
+      </div>
+      <nav aria-label="Sections">
+        <a href="#colors" data-i18n="navColors">Couleurs</a>
+        <a href="#codes" data-i18n="navCodes">Codes sémantiques</a>
+        <a href="#typography" data-i18n="navType">Typographie & BiDi</a>
+        <a href="#motion" data-i18n="navMotion">Interactions & Mouvement</a>
+        <a href="#specimens" data-i18n="navSpecimens">Composants métier</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <button type="button" id="btn-fr" aria-pressed="true">FR</button>
+        <button type="button" id="btn-ar" aria-pressed="false">العربية</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div>
+          <h1 data-i18n="heroTitle">Référentiel visuel et ergonomique UC04</h1>
+          <p data-i18n="heroBody">
+            Système de conception partagé entre la Vue gestionnaire, la Vue administrateur et la Vue auditeur.
+            Conçu pour rendre chaque proposition IA intelligible, prévenir les validations automatiques par lassitude
+            et garantir la conformité WCAG 2.2 AA ainsi que les 8 critères de Bastien &amp; Scapin en français et en arabe.
+          </p>
+        </div>
+        <div class="principle-list">
+          <div><strong>Contrôle explicite</strong><span>Zéro présélection, récapitulatif obligatoire</span></div>
+          <div><strong>Signifiance des codes</strong><span>Violet IA ≠ Émeraude Humain</span></div>
+          <div><strong>Accessibilité</strong><span>WCAG 2.2 AA • Clavier • FR &amp; AR (RTL)</span></div>
+          <div><strong>Mouvement</strong><span>Transform/Opacity • 140–260 ms • Reduced Motion</span></div>
+        </div>
+      </div>
+
+      <!-- 1. Palette -->
+      <section class="block" id="colors">
+        <div class="block-head">
+          <h2 data-i18n="colorsTitle">1. Palette chromatique &amp; contrastes vérifiés</h2>
+          <p data-i18n="colorsHint">Cliquez sur une nuance pour copier sa valeur hexadécimale.</p>
+        </div>
+        <div class="swatch-grid">
+          <button class="swatch" data-hex="#111824">
+            <div class="swatch-color" style="background:#111824;color:#F8FAFC"><span>#111824</span><span>17,8:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Ardoise Obsidienne</span><span class="swatch-role">--uc04-nav-bg · Bandeau &amp; dock</span></div>
+          </button>
+          <button class="swatch" data-hex="#EEF0EC">
+            <div class="swatch-color" style="background:#EEF0EC;color:#111827"><span>#EEF0EC</span><span>15,2:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Pierre Albâtre</span><span class="swatch-role">--uc04-paper · Toile de fond</span></div>
+          </button>
+          <button class="swatch" data-hex="#FFFFFF">
+            <div class="swatch-color" style="background:#FFFFFF;color:#111827;border-bottom:1px solid #DDE2DC"><span>#FFFFFF</span><span>17,4:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Feuillet Pur</span><span class="swatch-role">--uc04-sheet · Fiches &amp; preuves</span></div>
+          </button>
+          <button class="swatch" data-hex="#0D6E5E">
+            <div class="swatch-color" style="background:#0D6E5E;color:#FFFFFF"><span>#0D6E5E</span><span>5,9:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Émeraude Viridien</span><span class="swatch-role">--uc04-human · Décision humaine</span></div>
+          </button>
+          <button class="swatch" data-hex="#5B35D5">
+            <div class="swatch-color" style="background:#5B35D5;color:#FFFFFF"><span>#5B35D5</span><span>6,8:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Violet Iris Royal</span><span class="swatch-role">--uc04-ai · Proposition IA seule</span></div>
+          </button>
+          <button class="swatch" data-hex="#924F00">
+            <div class="swatch-color" style="background:#924F00;color:#FFFFFF"><span>#924F00</span><span>6,2:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Ambre Bruni</span><span class="swatch-role">--uc04-warn · Attente &amp; conflits</span></div>
+          </button>
+          <button class="swatch" data-hex="#B4232A">
+            <div class="swatch-color" style="background:#B4232A;color:#FFFFFF"><span>#B4232A</span><span>5,9:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Carmin Oxyde</span><span class="swatch-role">--uc04-danger · Rejet &amp; manque</span></div>
+          </button>
+          <button class="swatch" data-hex="#1E4E8C">
+            <div class="swatch-color" style="background:#1E4E8C;color:#FFFFFF"><span>#1E4E8C</span><span>8,2:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Cobalt Profond</span><span class="swatch-role">--uc04-expert · Escalade e-mail</span></div>
+          </button>
+          <button class="swatch" data-hex="#8E1D55">
+            <div class="swatch-color" style="background:#8E1D55;color:#FFFFFF"><span>#8E1D55</span><span>7,2:1</span></div>
+            <div class="swatch-meta"><span class="swatch-name">Prune Bordeaux</span><span class="swatch-role">--uc04-contest · Contestations</span></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Codes sémantiques -->
+      <section class="block" id="codes">
+        <div class="block-head">
+          <h2>2. Signifiance des codes (Icône + Libellé + Surface)</h2>
+          <p>Impossible de confondre une recommandation IA avec une décision humaine ou un état de dossier.</p>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag--ai">✦ Proposition IA : Remboursement accordé</span>
+          <span class="tag tag--ai">✦ Proposition IA : Facture rejetée</span>
+          <span class="tag tag--human">✓ Validé par Salma El Idrissi</span>
+          <span class="tag tag--danger">✕ Rejeté par Salma El Idrissi</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag--warn">◷ En attente</span>
+          <span class="tag tag--expert">✉ En expertise (E-mail envoyé)</span>
+          <span class="tag tag--human">● Traité</span>
+          <span class="tag tag--contest">! Contesté</span>
+          <span class="tag tag--neutral">Agent actif</span>
+          <span class="tag tag--warn">Agent suspendu</span>
+        </div>
+      </section>
+
+      <!-- 3. Typographie & BiDi -->
+      <section class="block" id="typography">
+        <div class="block-head">
+          <h2>3. Typographie &amp; isolation BiDi / RTL</h2>
+          <p>Golos Text + IBM Plex Sans Arabic + JetBrains Mono (chiffres tabulaires &amp; références LTR isolées).</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Rôle</th><th>Token</th><th>Spécimen</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Référence dossier (LTR isolé)</td>
+              <td><span class="mono">--uc04-text-2xl</span></td>
+              <td><span class="mono" style="font-size:22px;font-weight:700">REM-2026-0001</span></td>
+            </tr>
+            <tr>
+              <td>Montant tabulaire (LTR isolé)</td>
+              <td><span class="mono">--uc04-text-xl</span></td>
+              <td><span class="money" style="font-size:20px">1 250,50 MAD</span></td>
+            </tr>
+            <tr>
+              <td>Justification métier (max 68ch)</td>
+              <td><span class="mono">--uc04-text-md</span></td>
+              <td>Le montant demandé correspond aux justificatifs et respecte le plafond de remboursement.</td>
+            </tr>
+            <tr>
+              <td>Spécimen arabe (RTL)</td>
+              <td><span class="mono">IBM Plex Sans Arabic</span></td>
+              <td dir="rtl" lang="ar">المبلغ المطلوب (<span class="money">1 250,50 MAD</span>) يطابق الوثائق المثبتة للملف <span class="mono">REM-2026-0001</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 4. Micro-interactions & Motion -->
+      <section class="block" id="motion">
+        <div class="block-head">
+          <h2>4. Banc d’essai interactif : boutons tactiles &amp; onglets glissants</h2>
+          <p>Testez le retour tactile (`scale(0.97)` 140 ms), l’état bloqué et la pillule d’onglet glissante.</p>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" id="demo-validate">Valider la proposition</button>
+          <button type="button" class="btn">Corriger avec motif</button>
+          <button type="button" class="btn btn--danger">Rejeter la demande</button>
+          <button type="button" class="btn btn--expert">Envoyer l’e-mail à l’expert</button>
+          <button type="button" class="btn btn--primary" disabled title="Pièce obligatoire manquante">Valider (bloqué — pièce manquante)</button>
+        </div>
+
+        <div>
+          <div class="demo-tabs" id="demo-tabs" role="tablist">
+            <span class="demo-tabs__pill" id="demo-pill"></span>
+            <button type="button" class="demo-tab" role="tab" aria-selected="true">À traiter (12)</button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false">En expertise (1)</button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false">Traités (3)</button>
+            <button type="button" class="demo-tab" role="tab" aria-selected="false">Suivi escalades (1)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Composants métier -->
+      <section class="block" id="specimens">
+        <div class="block-head">
+          <h2>5. Spécimens métier : Proposition IA &amp; E-mail d’escalade simulé</h2>
+          <p>Illustration directe des exigences G02 (explicabilité sourcée) et G05 (escalade par e-mail vers un expert).</p>
+        </div>
+
+        <div class="specimen-grid">
+          <div class="ai-card">
+            <div class="ai-card__head">
+              <strong style="color:var(--uc04-ai-strong)">✦ Proposition de l’agent IA</strong>
+              <span class="tag tag--ai">Remboursement accordé</span>
+            </div>
+            <div class="ai-card__body">
+              <p style="margin:0;font-size:12px;color:var(--uc04-ai-strong)">Recommandation non décisionnelle. Elle n’a aucun effet tant qu’une personne ne l’a pas confirmée.</p>
+              <p style="margin:0">Le montant demandé correspond aux justificatifs et respecte le plafond de remboursement.</p>
+              <div class="kv-box">
+                <div class="kv-row"><span>Montant demandé</span><span class="money">1 250,50 MAD</span></div>
+                <div class="kv-row"><span>Paiement justifié</span><strong>Oui — Reçu de paiement</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="email-card">
+            <div class="email-card__head">
+              <span>✉ E-mail d’escalade envoyé (simulé)</span>
+              <span class="mono">REM-2026-0010</span>
+            </div>
+            <div class="email-card__body">
+              <div class="kv-box">
+                <div class="kv-row"><span>Expéditeur</span><span>Salma El Idrissi <span class="mono">&lt;salma.elidrissi@supervision-ia.ma&gt;</span></span></div>
+                <div class="kv-row"><span>Destinataire</span><span>Noura Benali <span class="mono">&lt;noura.benali@supervision-ia.ma&gt;</span></span></div>
+                <div class="kv-row"><span>Objet</span><strong>[Escalade UC04] Dossier REM-2026-0010 — Demande d’avis expert</strong></div>
+              </div>
+              <p style="margin:0;color:var(--uc04-ink-2)">La règle de plafond et les justificatifs nécessitent une analyse experte. Pièces jointes : Facture hospitalière, Reçu de paiement.</p>
+              <div class="tag-row">
+                <span class="tag tag--expert">E-mail : Envoyé</span>
+                <span class="tag tag--warn">Traitement : En attente de retour</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="copy-toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const toastEl = document.getElementById("copy-toast");
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+      }
+
+      document.querySelectorAll(".swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const hex = btn.dataset.hex;
+          navigator.clipboard?.writeText(hex).catch(() => {});
+          showToast(`Copié : ${hex}`);
+        });
+      });
+
+      const validateBtn = document.getElementById("demo-validate");
+      validateBtn.addEventListener("click", () => {
+        const prev = validateBtn.textContent;
+        validateBtn.disabled = true;
+        validateBtn.textContent = "Enregistrement…";
+        setTimeout(() => {
+          validateBtn.textContent = "✓ Validation simulée";
+          showToast("Retour tactile + confirmation tracée");
+          setTimeout(() => {
+            validateBtn.textContent = prev;
+            validateBtn.disabled = false;
+          }, 1100);
+        }, 450);
+      });
+
+      // Sliding tab indicator demo
+      const tabsWrap = document.getElementById("demo-tabs");
+      const pill = document.getElementById("demo-pill");
+      const tabs = [...tabsWrap.querySelectorAll(".demo-tab")];
+      function syncPill(activeTab) {
+        const wrapRect = tabsWrap.getBoundingClientRect();
+        const tabRect = activeTab.getBoundingClientRect();
+        const isRtl = document.documentElement.dir === "rtl";
+        const offset = isRtl ? wrapRect.right - tabRect.right : tabRect.left - wrapRect.left;
+        pill.style.width = `${tabRect.width}px`;
+        pill.style.transform = `translateX(${isRtl ? -offset + 4 : offset - 4}px)`;
+        if (isRtl) {
+          pill.style.right = "4px";
+          pill.style.left = "auto";
+        } else {
+          pill.style.left = "4px";
+          pill.style.right = "auto";
+        }
+      }
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+          syncPill(tab);
+        });
+      });
+      window.addEventListener("resize", () => {
+        const active = tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0];
+        syncPill(active);
+      });
+
+      // FR / AR toggle
+      const btnFr = document.getElementById("btn-fr");
+      const btnAr = document.getElementById("btn-ar");
+      function setLang(lang) {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        btnFr.setAttribute("aria-pressed", String(lang === "fr"));
+        btnAr.setAttribute("aria-pressed", String(lang === "ar"));
+        requestAnimationFrame(() => {
+          const active = tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0];
+          syncPill(active);
+        });
+      }
+      btnFr.addEventListener("click", () => setLang("fr"));
+      btnAr.addEventListener("click", () => setLang("ar"));
+      requestAnimationFrame(() => syncPill(tabs[0]));
+    </script>
+  </body>
+</html>

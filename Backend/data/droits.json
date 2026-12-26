@@ -9,7 +9,8 @@
         "decisions.annuler",
         "lots.creer",
         "escalades.creer",
-        "escalades.lire"
+        "escalades.lire",
+        "evenements.lire"
       ],
       "perimetres": ["remboursements", "factures", "reclamations"]
     },

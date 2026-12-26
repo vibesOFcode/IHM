@@ -2,6 +2,20 @@ import { createInitialState } from "./data";
 import type { MockState } from "../domain/types";
 
 export const MOCK_STORAGE_KEY = "uc04.mock-state.v1";
+export const MOCK_STATE_CHANGED_EVENT = "uc04:state-changed";
+
+export interface MockStateChangeDetail {
+  action: "proposal" | "network_error" | "version_conflict" | "reset";
+  dossierId?: string;
+  proposalId?: string;
+  version?: number;
+}
+
+function emitStateChanged(detail: MockStateChangeDetail): void {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent<MockStateChangeDetail>(MOCK_STATE_CHANGED_EVENT, { detail }));
+  }
+}
 
 function isMockState(value: unknown): value is MockState {
   if (!value || typeof value !== "object") return false;
@@ -68,6 +82,7 @@ export function saveState(state: MockState): void {
 
 export function resetMockData(): void {
   requireBrowserStorage().removeItem(MOCK_STORAGE_KEY);
+  emitStateChanged({ action: "reset" });
 }
 
 export function simulateNextNetworkError(): void {
@@ -87,6 +102,7 @@ export function simulateNextNetworkError(): void {
     details: { declencheur: "panneau_demo" },
   });
   saveState(state);
+  emitStateChanged({ action: "network_error" });
 }
 
 export function simulateVersionConflict(dossierId: string): void {
@@ -110,15 +126,23 @@ export function simulateVersionConflict(dossierId: string): void {
     details: { versionAvant: previousVersion, versionApres: dossier.version },
   });
   saveState(state);
+  emitStateChanged({ action: "version_conflict", dossierId: dossier.id, version: dossier.version });
 }
 
-export function createDemonstrationProposal(): string {
+export function createDemonstrationProposal(targetDossierId?: string): string {
   const state = loadState();
-  const dossier = state.dossiers.find((item) => {
-    const proposal = state.propositions.find((entry) => entry.id === item.propositionId);
-    const agent = proposal && state.agents.find((entry) => entry.id === proposal.agentId);
-    return item.statut === "en_attente" && agent?.etat === "actif";
-  });
+  const dossier = targetDossierId
+    ? state.dossiers.find((item) => {
+        if (item.id !== targetDossierId) return false;
+        const proposal = state.propositions.find((entry) => entry.id === item.propositionId);
+        const agent = proposal && state.agents.find((entry) => entry.id === proposal.agentId);
+        return item.statut === "en_attente" && agent?.etat === "actif";
+      })
+    : state.dossiers.find((item) => {
+        const proposal = state.propositions.find((entry) => entry.id === item.propositionId);
+        const agent = proposal && state.agents.find((entry) => entry.id === proposal.agentId);
+        return item.statut === "en_attente" && agent?.etat === "actif";
+      });
   if (!dossier) throw new Error("Aucun dossier en attente ne peut recevoir une proposition de démonstration.");
 
   const previousProposal = state.propositions.find((item) => item.id === dossier.propositionId);
@@ -158,6 +182,12 @@ export function createDemonstrationProposal(): string {
     details: { versionRegles: proposal.versionRegles, propositionPrecedenteId: previousProposal.id },
   });
   saveState(state);
+  emitStateChanged({
+    action: "proposal",
+    dossierId: dossier.id,
+    proposalId: proposal.id,
+    version: dossier.version,
+  });
   return proposal.id;
 }
 

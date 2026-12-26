@@ -28,3 +28,15 @@ export const BUSINESS_RESULTS: readonly BusinessResult[] = [
   "reclamation_acceptee",
   "reclamation_rejetee",
 ];
+
+export const BUSINESS_RESULTS_BY_TYPE: Record<DossierType, readonly BusinessResult[]> = {
+  remboursement: ["remboursement_accorde", "remboursement_refuse", "complement_requis"],
+  facture: ["facture_acceptee", "facture_rejetee", "complement_requis"],
+  reclamation: ["reclamation_acceptee", "reclamation_rejetee", "complement_requis"],
+};
+
+export const REJECTION_RESULT_BY_TYPE: Record<DossierType, BusinessResult> = {
+  remboursement: "remboursement_refuse",
+  facture: "facture_rejetee",
+  reclamation: "reclamation_rejetee",
+};

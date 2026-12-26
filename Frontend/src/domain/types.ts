@@ -15,6 +15,7 @@ export type DecisionAction = "valider" | "corriger" | "rejeter";
 export interface User {
   id: string;
   nom: string;
+  email?: string;
   role: UserRole;
   expert: boolean;
   perimetres: string[];
@@ -41,10 +42,23 @@ export interface PropositionSeed {
   versionRegles: number;
 }
 
+export interface AppliedRuleSummary {
+  id: string;
+  nom: string;
+  condition: string;
+  resultat: BusinessResult;
+  exception: string | null;
+  active: boolean;
+  version: number;
+  enConflit?: boolean;
+}
+
 export interface Proposition {
   id: string;
   dossierId: string;
   agentId: string;
+  agentNom?: string;
+  agentEtat?: "actif" | "suspendu";
   decisionProposee: BusinessResult;
   justification: string;
   faits: {
@@ -52,6 +66,7 @@ export interface Proposition {
     valeur: string;
     sourcePieceId: string | null;
   }[];
+  reglesAppliquees?: AppliedRuleSummary[];
   date: string;
   versionRegles: number;
 }
@@ -107,6 +122,19 @@ export interface Lot {
   resultats: LotResult[];
 }
 
+export interface EscalationEmail {
+  id: string;
+  destinataireNom: string;
+  destinataireEmail: string;
+  expediteurNom: string;
+  expediteurEmail: string;
+  objet: string;
+  corps: string;
+  piecesJointes: { id: string; nom: string; reference: string }[];
+  envoyeLe: string;
+  statutEnvoi: "envoye" | "echec";
+}
+
 export interface Escalade {
   id: string;
   dossierId: string;
@@ -118,6 +146,7 @@ export interface Escalade {
   etatTraitement: "a_traiter" | "en_cours" | "traitee";
   creeLe: string;
   evenementId: string;
+  emailEnvoye?: EscalationEmail;
 }
 
 export interface Rule {

@@ -122,8 +122,8 @@ export async function withIdempotency(
   user: User,
   key: string,
   body: unknown,
-  operation: () => { status: number; body: unknown } | Promise<{ status: number; body: unknown }>,
-): Promise<{ status: number; body: unknown }> {
+  operation: () => { status: number; body: Record<string, unknown> } | Promise<{ status: number; body: Record<string, unknown> }>,
+): Promise<{ status: number; body: Record<string, unknown> }> {
   const fingerprint = JSON.stringify(canonicalize(body));
   const previous = state.idempotency.find((item) => item.key === key);
   if (previous) {
@@ -134,7 +134,7 @@ export async function withIdempotency(
         "Cette clé d’idempotence a déjà été utilisée pour une autre requête.",
       );
     }
-    return { status: previous.status, body: previous.response };
+    return { status: previous.status, body: previous.response as Record<string, unknown> };
   }
 
   const result = await operation();
