@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, BarChart3, Bot, KeyRound, ShieldAlert } from "lucide-react";
 import { useI18n } from "../i18n/context";
-import { localizeAgentName } from "../i18n/domain-glossary";
 import { useSession } from "../state/session";
 import { ApiError } from "../api/client";
 import { fetchAdminEvents, fetchAgents } from "../api/endpoints";
@@ -13,6 +12,10 @@ import {
 } from "../mocks/store";
 import { TopBar } from "../components/TopBar";
 import { AdminAgentsOverview } from "../components/admin/AdminAgentsOverview";
+import {
+  AdminAgentConfigView,
+  type AgentConfigDraft,
+} from "../components/admin/AdminAgentConfigView";
 import { AgentLifecycleDialog } from "../components/admin/AgentLifecycleDialog";
 import { AdminEventsPanel } from "../components/admin/AdminEventsPanel";
 import { notify } from "../components/Toast";
@@ -25,7 +28,7 @@ interface LifecycleRequest {
 }
 
 export function AdminPage() {
-  const { t, locale, dir } = useI18n();
+  const { t } = useI18n();
   const { currentUser, allUsers, navigate, refreshReferences } = useSession();
 
   const [tab, setTab] = useState<AdminTab>("agents");
@@ -39,6 +42,9 @@ export function AdminPage() {
   const [eventTypeFilter, setEventTypeFilter] = useState("");
 
   const [selectedConfigAgentId, setSelectedConfigAgentId] = useState<string | null>(null);
+  const [configDraftsByAgent, setConfigDraftsByAgent] = useState<
+    Record<string, AgentConfigDraft>
+  >({});
   const [lifecycleRequest, setLifecycleRequest] = useState<LifecycleRequest | null>(null);
 
   const isAdmin = currentUser.role === "administrateur";
@@ -120,6 +126,7 @@ export function AdminPage() {
       if (detail.action === "reset") {
         setLifecycleRequest(null);
         setSelectedConfigAgentId(null);
+        setConfigDraftsByAgent({});
         notify({ tone: "info", title: t.toast.reset });
       }
       void refreshReferences();
@@ -216,26 +223,25 @@ export function AdminPage() {
         <div className="a-body">
           {tab === "agents" ? (
             selectedConfigAgent ? (
-              <section className="a-placeholder-card" aria-labelledby="agent-config-placeholder-title">
-                <button
-                  type="button"
-                  className="v-btn"
-                  onClick={() => setSelectedConfigAgentId(null)}
-                >
-                  <ArrowLeft
-                    size={15}
-                    aria-hidden="true"
-                    style={{ transform: dir === "rtl" ? "scaleX(-1)" : undefined }}
-                  />
-                  <span>{t.admin.agents.backToAgents}</span>
-                </button>
-                <h2 id="agent-config-placeholder-title" className="a-section__title">
-                  {localizeAgentName(selectedConfigAgent.nom, locale)}{" "}
-                  <span className="uc04-reference v-queue-meta">({selectedConfigAgent.id})</span>
-                </h2>
-                <p className="v-empty__body">{t.admin.agents.humanReviewNote}</p>
-                <p className="v-queue-meta">{t.admin.agents.subTabs.thresholds} · {t.admin.agents.subTabs.rules}</p>
-              </section>
+              <AdminAgentConfigView
+                agentSummary={selectedConfigAgent}
+                draft={configDraftsByAgent[selectedConfigAgent.id] ?? null}
+                onDraftChange={(agentId, next) => {
+                  setConfigDraftsByAgent((prev) => {
+                    if (next === null) {
+                      const copy = { ...prev };
+                      delete copy[agentId];
+                      return copy;
+                    }
+                    return { ...prev, [agentId]: next };
+                  });
+                }}
+                onBack={() => setSelectedConfigAgentId(null)}
+                onRequestLifecycle={(agent, mode) => setLifecycleRequest({ agent, mode })}
+                onPublished={async () => {
+                  await Promise.all([refreshReferences(), loadAgents(), loadEvents()]);
+                }}
+              />
             ) : (
               <>
                 <AdminAgentsOverview
