@@ -6,7 +6,7 @@ import { useSession } from "../state/session";
 
 export function TopBar() {
   const { locale, setLocale, t } = useI18n();
-  const { currentUser, managerUsers, setCurrentUserId } = useSession();
+  const { currentUser, selectableUsers, activeView, navigate, setCurrentUserId } = useSession();
   const [demoOpen, setDemoOpen] = useState(false);
   const demoWrapRef = useRef<HTMLDivElement>(null);
 
@@ -40,17 +40,59 @@ export function TopBar() {
         </div>
 
         <nav className="v-view-switch" aria-label="Vues de la plateforme">
-          <span className="v-view-switch__item v-view-switch__item--active" aria-current="page">
-            {t.app.views.gestionnaire}
-          </span>
-          <span
-            className="v-view-switch__item"
-            aria-disabled="true"
-            title={t.app.viewSoon}
-          >
-            <Lock size={12} aria-hidden="true" />
-            {t.app.views.administrateur}
-          </span>
+          {(
+            [
+              { id: "gestionnaire", href: "/", label: t.app.views.gestionnaire },
+              { id: "admin", href: "/admin", label: t.app.views.administrateur },
+            ] as const
+          ).map((item) => {
+            const active = activeView === item.id;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                className={`v-view-switch__item ${active ? "v-view-switch__item--active" : ""}`}
+                aria-current={active ? "page" : undefined}
+                style={{
+                  position: "relative",
+                  zIndex: 1,
+                  textDecoration: "none",
+                  cursor: "pointer",
+                  background: active ? "transparent" : undefined,
+                  boxShadow: active ? "none" : undefined,
+                }}
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.button !== 0
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  navigate(item.id);
+                }}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="view-pill"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: -1,
+                      borderRadius: 6,
+                      background: "var(--uc04-sheet)",
+                      boxShadow: "0 1px 3px rgba(0, 0, 0, 0.2)",
+                    }}
+                    transition={{ type: "spring", duration: 0.3, bounce: 0.14 }}
+                  />
+                ) : null}
+                {item.label}
+              </a>
+            );
+          })}
           <span
             className="v-view-switch__item"
             aria-disabled="true"
@@ -73,10 +115,14 @@ export function TopBar() {
               value={currentUser.id}
               onChange={(e) => setCurrentUserId(e.target.value)}
             >
-              {managerUsers.map((u) => (
+              {selectableUsers.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.nom}
-                  {u.expert ? ` (${t.app.expert})` : ""}
+                  {u.role === "administrateur"
+                    ? ` (${t.roles.administrateur})`
+                    : u.expert
+                      ? ` (${t.app.expert})`
+                      : ""}
                 </option>
               ))}
             </select>

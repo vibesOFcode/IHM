@@ -32,13 +32,33 @@ const FALLBACK_USERS: UserSummary[] = [
     perimetres: ["remboursements", "factures", "reclamations"],
     actif: true,
   },
+  {
+    id: "usr-amine",
+    nom: "Amine Essoussi",
+    email: "amine.essoussi@supervision-ia.ma",
+    role: "administrateur",
+    expert: false,
+    perimetres: ["*"],
+    actif: true,
+  },
 ];
+
+const SELECTABLE_USER_IDS = new Set(["usr-salma", "usr-noura", "usr-amine"]);
+
+export type AppView = "gestionnaire" | "admin";
+
+function resolveViewFromPath(pathname: string): AppView {
+  return pathname === "/admin" || pathname.startsWith("/admin/") ? "admin" : "gestionnaire";
+}
 
 interface SessionContextValue {
   currentUser: UserSummary;
   managerUsers: UserSummary[];
+  selectableUsers: UserSummary[];
   allUsers: UserSummary[];
   agents: AgentSummary[];
+  activeView: AppView;
+  navigate: (view: AppView) => void;
   setCurrentUserId: (id: string) => void;
   refreshReferences: () => Promise<void>;
 }
@@ -51,8 +71,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [currentUserId, setCurrentUserIdState] = useState<string>(() => {
     if (typeof localStorage === "undefined") return "usr-salma";
     const saved = localStorage.getItem(USER_STORAGE_KEY);
-    return saved === "usr-noura" ? "usr-noura" : "usr-salma";
+    return saved && SELECTABLE_USER_IDS.has(saved) ? saved : "usr-salma";
   });
+  const [activeView, setActiveView] = useState<AppView>(() =>
+    typeof window === "undefined" ? "gestionnaire" : resolveViewFromPath(window.location.pathname),
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setActiveView(resolveViewFromPath(window.location.pathname));
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = useCallback((nextView: AppView) => {
+    const targetPath = nextView === "admin" ? "/admin" : "/";
+    if (typeof window !== "undefined" && window.location.pathname !== targetPath) {
+      window.history.pushState(null, "", targetPath);
+    }
+    setActiveView(nextView);
+  }, []);
 
   const setCurrentUserId = useCallback((id: string) => {
     setCurrentUserIdState(id);
@@ -93,21 +132,45 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [allUsers],
   );
 
+  const selectableUsers = useMemo(
+    () =>
+      allUsers.filter(
+        (u) => (u.role === "gestionnaire" || u.role === "administrateur") && u.actif,
+      ),
+    [allUsers],
+  );
+
   const currentUser = useMemo(
-    () => managerUsers.find((u) => u.id === currentUserId) ?? managerUsers[0] ?? FALLBACK_USERS[0],
-    [managerUsers, currentUserId],
+    () =>
+      selectableUsers.find((u) => u.id === currentUserId) ??
+      managerUsers[0] ??
+      FALLBACK_USERS[0],
+    [selectableUsers, managerUsers, currentUserId],
   );
 
   const value = useMemo<SessionContextValue>(
     () => ({
       currentUser,
       managerUsers,
+      selectableUsers,
       allUsers,
       agents,
+      activeView,
+      navigate,
       setCurrentUserId,
       refreshReferences,
     }),
-    [currentUser, managerUsers, allUsers, agents, setCurrentUserId, refreshReferences],
+    [
+      currentUser,
+      managerUsers,
+      selectableUsers,
+      allUsers,
+      agents,
+      activeView,
+      navigate,
+      setCurrentUserId,
+      refreshReferences,
+    ],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
