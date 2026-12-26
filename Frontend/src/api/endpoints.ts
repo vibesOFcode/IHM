@@ -1,13 +1,21 @@
 import { apiRequest } from "./client";
 import type {
+  AcceptanceReportView,
+  AgentConfigResponse,
+  AgentConfigurationView,
+  AgentLifecycleResponse,
   AgentSummary,
+  AgentTrialView,
   AuditEvent,
+  CandidateConfigurationPayload,
   DecisionResponse,
   DossierDetail,
   DossierListItem,
   EscalationView,
   LotView,
   Paginated,
+  RightsMatrixUpdateResponse,
+  RightsMatrixView,
   UserSummary,
 } from "./types";
 import type { BusinessResult, DecisionAction, DossierStatus, DossierType } from "../domain/types";
@@ -145,5 +153,165 @@ export function postEscalation(
     userId,
     idempotencyKey,
     body: payload,
+  });
+}
+
+/* --- Vue Administrateur (A01–A05) --- */
+
+export interface AcceptanceFilters {
+  dateDebut?: string;
+  dateFin?: string;
+  agentId?: string;
+  type?: DossierType | "";
+}
+
+export interface AdminEventFilters {
+  type?: string;
+  auteurId?: string;
+  dateDebut?: string;
+  dateFin?: string;
+  sort?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export function fetchAgentConfiguration(userId: string, agentId: string, signal?: AbortSignal) {
+  return apiRequest<{ agent: AgentConfigurationView }>(
+    `/agents/${encodeURIComponent(agentId)}/configuration`,
+    { userId, signal },
+  );
+}
+
+export function putAgentConfiguration(
+  userId: string,
+  agentId: string,
+  payload: {
+    versionAttendue: number;
+    seuils: CandidateConfigurationPayload["seuils"];
+    regles: CandidateConfigurationPayload["regles"];
+    essaiId: string;
+  },
+) {
+  return apiRequest<AgentConfigResponse>(
+    `/agents/${encodeURIComponent(agentId)}/configuration`,
+    {
+      method: "PUT",
+      userId,
+      body: payload,
+    },
+  );
+}
+
+export function postAgentTrial(
+  userId: string,
+  agentId: string,
+  payload: {
+    versionConfigurationAttendue: number;
+    configurationCandidate: CandidateConfigurationPayload;
+    dossierIds: string[];
+  },
+) {
+  return apiRequest<{ essai: AgentTrialView }>(
+    `/agents/${encodeURIComponent(agentId)}/essai`,
+    {
+      method: "POST",
+      userId,
+      body: payload,
+    },
+  );
+}
+
+export function postAgentSuspension(
+  userId: string,
+  agentId: string,
+  idempotencyKey: string,
+  payload: {
+    versionEtatAttendue: number;
+    motif: string;
+  },
+) {
+  return apiRequest<AgentLifecycleResponse>(
+    `/agents/${encodeURIComponent(agentId)}/suspension`,
+    {
+      method: "POST",
+      userId,
+      idempotencyKey,
+      body: payload,
+    },
+  );
+}
+
+export function postAgentResume(
+  userId: string,
+  agentId: string,
+  idempotencyKey: string,
+  payload: {
+    versionEtatAttendue: number;
+    motif: string;
+  },
+) {
+  return apiRequest<AgentLifecycleResponse>(
+    `/agents/${encodeURIComponent(agentId)}/reprise`,
+    {
+      method: "POST",
+      userId,
+      idempotencyKey,
+      body: payload,
+    },
+  );
+}
+
+export function fetchRightsMatrix(userId: string, signal?: AbortSignal) {
+  return apiRequest<RightsMatrixView>("/droits", { userId, signal });
+}
+
+export function putRightsMatrix(
+  userId: string,
+  payload: {
+    versionAttendue: number;
+    profils: RightsMatrixView["profils"];
+  },
+) {
+  return apiRequest<RightsMatrixUpdateResponse>("/droits", {
+    method: "PUT",
+    userId,
+    body: payload,
+  });
+}
+
+export function fetchAcceptanceReport(
+  userId: string,
+  filters: AcceptanceFilters,
+  signal?: AbortSignal,
+) {
+  return apiRequest<AcceptanceReportView>("/indicateurs/acceptation", {
+    userId,
+    signal,
+    query: {
+      dateDebut: filters.dateDebut,
+      dateFin: filters.dateFin,
+      agentId: filters.agentId,
+      type: filters.type,
+    },
+  });
+}
+
+export function fetchAdminEvents(
+  userId: string,
+  filters: AdminEventFilters = {},
+  signal?: AbortSignal,
+) {
+  return apiRequest<Paginated<AuditEvent>>("/evenements", {
+    userId,
+    signal,
+    query: {
+      type: filters.type,
+      auteurId: filters.auteurId,
+      dateDebut: filters.dateDebut,
+      dateFin: filters.dateFin,
+      sort: filters.sort ?? "-dateAction",
+      page: filters.page ?? 1,
+      pageSize: filters.pageSize ?? 50,
+    },
   });
 }
