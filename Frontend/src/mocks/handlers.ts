@@ -1071,6 +1071,22 @@ const handlers = [
         return {
           ...item,
           referenceDossier: dossier.reference,
+          pieces: item.pieceIds.map((pieceId) => {
+            const piece = state.pieces.find((entry) => entry.id === pieceId);
+            if (!piece) {
+              throw new ApiException(
+                500,
+                "ERREUR_INTERNE",
+                `La contestation ${item.id} référence une pièce absente (${pieceId}).`,
+              );
+            }
+            return {
+              id: piece.id,
+              type: piece.type,
+              nom: piece.nom,
+              statut: piece.statut,
+            };
+          }),
           decisionInitiale: {
             action: decision.action,
             resultat: decision.resultat,

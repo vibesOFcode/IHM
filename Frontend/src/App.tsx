@@ -6,6 +6,7 @@ import { SessionProvider, useSession } from "./state/session";
 import { TopBar } from "./components/TopBar";
 import { AdminPage } from "./pages/AdminPage";
 import { GestionnairePage } from "./pages/GestionnairePage";
+import { AuditPage } from "./pages/AuditPage";
 
 function ManagerAccessDenied() {
   const { t } = useI18n();
@@ -42,7 +43,9 @@ function RootShell() {
   const { dir } = useI18n();
   const { activeView, currentUser } = useSession();
   const content =
-    activeView === "admin" ? (
+    activeView === "audit" ? (
+      currentUser.role === "auditeur" ? <AuditPage /> : <AuditAccessDenied />
+    ) : activeView === "admin" ? (
       <AdminPage />
     ) : currentUser.role === "administrateur" ? (
       <ManagerAccessDenied />
@@ -60,6 +63,37 @@ function RootShell() {
         mobileOffset={14}
       />
     </MotionConfig>
+  );
+}
+
+function AuditAccessDenied() {
+  const { t } = useI18n();
+  const { navigate } = useSession();
+
+  return (
+    <div className="v-shell">
+      <TopBar />
+      <main id="main-content" className="v-detail-pane">
+        <div className="v-alerts-stack" style={{ maxWidth: 680 }}>
+          <div className="v-callout v-callout--danger" role="alert">
+            <div className="v-callout__main">
+              <ShieldAlert size={18} className="v-callout__icon" aria-hidden="true" />
+              <div>
+                <h1 className="v-callout__title">{t.audit.accessDeniedTitle}</h1>
+                <p className="v-callout__body">{t.audit.accessDeniedBody}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="v-btn v-btn--sm"
+              onClick={() => navigate("gestionnaire")}
+            >
+              {t.audit.accessDeniedAction}
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
 

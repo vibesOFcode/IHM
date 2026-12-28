@@ -1125,6 +1125,14 @@ Les seuils et les règles omis dans une requête d’essai ou de publication res
       "decisionId": "dec-4998",
       "motif": "Le montant facturé ne correspond pas au service reçu.",
       "pieceIds": ["piece-1002-reclamation"],
+      "pieces": [
+        {
+          "id": "piece-1002-reclamation",
+          "type": "reclamation",
+          "nom": "Courrier de contestation",
+          "statut": "disponible"
+        }
+      ],
       "etat": "ouverte",
       "creeLe": "2026-12-25T11:05:00Z",
       "decisionInitiale": {

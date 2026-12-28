@@ -96,6 +96,51 @@ afterAll(() => {
 });
 
 describe("UC04 Mock Backend — Vue Gestionnaire & Core Guarantees", () => {
+  it("lets the auditor reconstruct a contestation without operational write or dossier access", async () => {
+    const users = await api("/utilisateurs", { userId: "usr-leila" });
+    expect(users.status).toBe(200);
+    expect(users.data.items).toContainEqual(
+      expect.objectContaining({ id: "usr-leila", role: "auditeur" }),
+    );
+
+    const contestations = await api("/contestations", { userId: "usr-leila" });
+    expect(contestations.status).toBe(200);
+    expect(contestations.data.total).toBe(2);
+    const contested = contestations.data.items.find(
+      (item: { id: string }) => item.id === "con-2026-0001",
+    );
+    expect(contested).toMatchObject({
+      referenceDossier: "FAC-2026-0002",
+      decisionId: "dec-4998",
+      etat: "ouverte",
+      decisionInitiale: {
+        action: "valider",
+        resultat: "facture_acceptee",
+        auteurId: "usr-noura",
+      },
+      pieces: [
+        {
+          id: "piece-1002-reclamation",
+          nom: "Courrier de contestation",
+          statut: "disponible",
+        },
+      ],
+    });
+
+    const timeline = await api("/evenements?dossierId=dos-1002&pageSize=100", {
+      userId: "usr-leila",
+    });
+    expect(timeline.status).toBe(200);
+    expect(timeline.data.items.map((item: { id: string }) => item.id)).toEqual(
+      expect.arrayContaining(["evt-0027", "evt-0036"]),
+    );
+
+    const dossier = await api("/dossiers/dos-1002", { userId: "usr-leila" });
+    expect(dossier.status).toBe(403);
+    const managerContestations = await api("/contestations", { userId: "usr-salma" });
+    expect(managerContestations.status).toBe(403);
+  });
+
   it("enforces authentication and role/scope boundaries", async () => {
     const noAuth = await api("/dossiers", { userId: null });
     expect(noAuth.status).toBe(401);
