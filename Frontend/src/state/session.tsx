@@ -41,13 +41,23 @@ const FALLBACK_USERS: UserSummary[] = [
     perimetres: ["*"],
     actif: true,
   },
+  {
+    id: "usr-leila",
+    nom: "Leïla Haddad",
+    email: "leila.haddad@supervision-ia.ma",
+    role: "auditeur",
+    expert: false,
+    perimetres: ["*"],
+    actif: true,
+  },
 ];
 
-const SELECTABLE_USER_IDS = new Set(["usr-salma", "usr-noura", "usr-amine"]);
+const SELECTABLE_USER_IDS = new Set(["usr-salma", "usr-noura", "usr-amine", "usr-leila"]);
 
-export type AppView = "gestionnaire" | "admin";
+export type AppView = "gestionnaire" | "admin" | "audit";
 
 function resolveViewFromPath(pathname: string): AppView {
+  if (pathname === "/audit" || pathname.startsWith("/audit/")) return "audit";
   return pathname === "/admin" || pathname.startsWith("/admin/") ? "admin" : "gestionnaire";
 }
 
@@ -86,7 +96,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const navigate = useCallback((nextView: AppView) => {
-    const targetPath = nextView === "admin" ? "/admin" : "/";
+    const targetPath =
+      nextView === "admin" ? "/admin" : nextView === "audit" ? "/audit" : "/";
     if (typeof window !== "undefined" && window.location.pathname !== targetPath) {
       window.history.pushState(null, "", targetPath);
     }
@@ -135,7 +146,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const selectableUsers = useMemo(
     () =>
       allUsers.filter(
-        (u) => (u.role === "gestionnaire" || u.role === "administrateur") && u.actif,
+        (u) =>
+          (u.role === "gestionnaire" ||
+            u.role === "administrateur" ||
+            u.role === "auditeur") &&
+          u.actif,
       ),
     [allUsers],
   );

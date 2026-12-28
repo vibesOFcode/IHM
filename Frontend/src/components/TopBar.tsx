@@ -1,6 +1,6 @@
 import { createElement, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Lock, SlidersHorizontal, User } from "lucide-react";
+import { SlidersHorizontal, User } from "lucide-react";
 import { useI18n } from "../i18n/context";
 import { useSession } from "../state/session";
 
@@ -44,6 +44,7 @@ export function TopBar() {
             [
               { id: "gestionnaire", href: "/", label: t.app.views.gestionnaire },
               { id: "admin", href: "/admin", label: t.app.views.administrateur },
+              { id: "audit", href: "/audit", label: t.app.views.auditeur },
             ] as const
           ).map((item) => {
             const active = activeView === item.id;
@@ -93,14 +94,6 @@ export function TopBar() {
               </a>
             );
           })}
-          <span
-            className="v-view-switch__item"
-            aria-disabled="true"
-            title={t.app.viewSoon}
-          >
-            <Lock size={12} aria-hidden="true" />
-            {t.app.views.auditeur}
-          </span>
         </nav>
 
         <div className="v-topbar__controls">
@@ -120,9 +113,11 @@ export function TopBar() {
                   {u.nom}
                   {u.role === "administrateur"
                     ? ` (${t.roles.administrateur})`
-                    : u.expert
-                      ? ` (${t.app.expert})`
-                      : ""}
+                    : u.role === "auditeur"
+                      ? ` (${t.roles.auditeur})`
+                      : u.expert
+                        ? ` (${t.app.expert})`
+                        : ""}
                 </option>
               ))}
             </select>

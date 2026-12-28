@@ -139,6 +139,17 @@ export interface ContestationView {
   creeLe: string;
 }
 
+export interface AuditContestationView extends ContestationView {
+  referenceDossier: string;
+  pieces: Pick<PieceView, "id" | "type" | "nom" | "statut">[];
+  decisionInitiale: {
+    action: DecisionAction;
+    resultat: BusinessResult;
+    auteurId: string;
+    date: string;
+  };
+}
+
 export interface DossierDetail extends Omit<DossierListItem, "propositionCourante"> {
   pieces: PieceView[];
   propositionCourante: ProposalDetail | null;

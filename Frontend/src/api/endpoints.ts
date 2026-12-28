@@ -1,6 +1,7 @@
 import { apiRequest } from "./client";
 import type {
   AcceptanceReportView,
+  AuditContestationView,
   AgentConfigResponse,
   AgentConfigurationView,
   AgentLifecycleResponse,
@@ -67,6 +68,14 @@ export function fetchDossierEvents(userId: string, dossierId: string, signal?: A
       pageSize: 50,
       sort: "-dateAction",
     },
+  });
+}
+
+export function fetchContestations(userId: string, signal?: AbortSignal) {
+  return apiRequest<Paginated<AuditContestationView>>("/contestations", {
+    userId,
+    signal,
+    query: { pageSize: 100, sort: "-creeLe" },
   });
 }
 
